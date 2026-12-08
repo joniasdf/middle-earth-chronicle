@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="fi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Keski-Maan Kronikka &amp; Legendarium | Middle-earth Chronicle</title>
+
+  <!-- SEO & Open Graph Meta Tags (GitHub Pages Ready) -->
+  <meta name="description" content="Interaktiivinen kaksikielinen (FI/EN) Keski-Maan kronologia, sukupuut, kartta, 20 Mahtisormusta, tietovisa ja HD-julistestudio." />
+  <meta name="theme-color" content="#0b0a09" />
+  <meta property="og:title" content="Keski-Maan Kronikka & Legendarium | Middle-earth Chronicle" />
+  <meta property="og:description" content="Tutki Ardan aikakausia, sukupuita, interaktiivista karttaa, Mahtisormuksia ja lataa HD-julisteita." />
+  <meta property="og:type" content="website" />
+
+  <!-- Inline Golden Ring SVG Favicon (Zero external files) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0a09'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23d4af37' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%23f2d984' stroke-width='1.5' stroke-dasharray='4 3'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts with graceful system fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0a0b0e',
+            slateDark: '#13151c',
+            slateCard: '#191c26',
+            gold: '#d4af37',
+            goldGlow: '#f2d984',
+            bronze: '#a67c52',
+            parchment: '#e8dcc4',
+            parchmentMuted: '#a89f8d',
+            elvenSilver: '#9ab4c7',
+            mordorEmber: '#c84b31',
+          },
+          fontFamily: {
+            decorative: ['"Cinzel Decorative"', 'Cinzel', 'Georgia', 'serif'],
+            cinzel: ['Cinzel', 'Georgia', 'serif'],
+            garamond: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --obsidian: #0a0b0e;
+      --slate-dark: #13151c;
+      --gold: #d4af37;
+      --gold-glow: #f2d984;
+      --parchment: #e8dcc4;
+    }
+
+    body {
+      background-color: var(--obsidian);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(212, 175, 55, 0.09) 0%, transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(200, 75, 49, 0.07) 0%, transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(154, 180, 199, 0.07) 0%, transparent 45%);
+      color: var(--parchment);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    #embers-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.5;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0a0b0e; }
+    ::-webkit-scrollbar-thumb { background: #2d3142; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #d4af37; }
+
+    .lore-card {
+      background: linear-gradient(160deg, rgba(25, 28, 38, 0.94), rgba(14, 16, 22, 0.98));
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(242, 217, 132, 0.07);
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, opacity 0.25s ease;
+      position: relative;
+    }
+    .lore-card:hover {
+      border-color: rgba(242, 217, 132, 0.8);
+      box-shadow: 0 0 24px rgba(212, 175, 55, 0.18), 0 12px 32px rgba(0, 0, 0, 0.7);
+      transform: translateY(-2px);
+    }
+
+    .ornate-corners::before,
+    .ornate-corners::after {
+      content: '';
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      pointer-events: none;
+      border-color: rgba(212, 175, 55, 0.6);
+    }
+    .ornate-corners::before {
+      top: 4px; left: 4px;
+      border-top: 1.5px solid; border-left: 1.5px solid;
+      border-top-left-radius: 4px;
+    }
+    .ornate-corners::after {
+      bottom: 4px; right: 4px;
+      border-bottom: 1.5px solid; border-right: 1.5px solid;
+      border-bottom-right-radius: 4px;
+    }
+
+    /* DAG states */
+    .node-dimmed { opacity: 0.2 !important; filter: grayscale(40%); }
+    .node-active { border-color: #f2d984 !important; box-shadow: 0 0 26px rgba(212, 175, 55, 0.5) !important; transform: scale(1.02); z-index: 20; }
+    .node-upstream { border-color: #60a5fa !important; box-shadow: 0 0 20px rgba(96, 165, 250, 0.4) !important; z-index: 15; }
+    .node-downstream { border-color: #34d399 !important; box-shadow: 0 0 20px rgba(52, 211, 153, 0.4) !important; z-index: 15; }
+
+    .dag-path { fill: none; stroke: rgba(212, 175, 55, 0.2); stroke-width: 1.7; transition: stroke 0.25s ease, stroke-width 0.25s ease, opacity 0.25s ease; }
+    .dag-path.dimmed { opacity: 0.05; }
+    .dag-path.upstream { stroke: #60a5fa; stroke-width: 2.8; opacity: 1; }
+    .dag-path.downstream { stroke: #34d399; stroke-width: 2.8; opacity: 1; }
+
+    /* Genealogy SVG */
+    .gen-path { fill: none; stroke: rgba(212, 175, 55, 0.48); stroke-width: 2; }
+    .gen-path.ring-link { stroke: #f2d984; stroke-width: 2.6; stroke-dasharray: 6 4; }
+    .gen-path.union-link { stroke: #e879f9; stroke-width: 2.2; stroke-dasharray: 3 3; }
+
+    /* Map Animations */
+    @keyframes dashFlow { to { stroke-dashoffset: -48; } }
+    .journey-path {
+      fill: none; stroke-width: 3; stroke-dasharray: 8 6; stroke-linecap: round;
+      animation: dashFlow 2.2s linear infinite;
+      filter: drop-shadow(0 0 5px currentColor);
+    }
+    @keyframes pulseRing {
+      0% { r: 7; opacity: 0.95; stroke-width: 2.5; }
+      100% { r: 28; opacity: 0; stroke-width: 0.5; }
+    }
+    .pin-pulse { fill: none; stroke: #f2d984; animation: pulseRing 1.6s ease-out infinite; }
+    .map-pin { cursor: pointer; }
+    .map-pin:hover circle.pin-dot { r: 8; fill: #f2d984; }
+  </style>
+</head>
+<body class="antialiased selection:bg-gold/30 selection:text-parchment relative">
+
+  <!-- Ambient Golden Embers Canvas -->
+  <canvas id="embers-canvas"></canvas>
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-40 border-b border-gold/30 bg-obsidian/92 backdrop-blur-md shadow-2xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-full border border-gold/75 bg-gradient-to-br from-slateCard to-obsidian flex items-center justify-center shadow-[0_0_16px_rgba(212,175,55,0.28)] shrink-0">
+            <svg class="w-6 h-6 text-goldGlow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="12" cy="12" r="8.2" />
+              <circle cx="12" cy="12" r="5.5" stroke-dasharray="3 2" opacity="0.8" />
+              <path d="M12 1.8v2.2M12 20v2.2M1.8 12h2.2M20 12h2.2" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div>
+            <h1 id="app-title" class="font-decorative text-base sm:text-xl font-bold tracking-wider text-goldGlow leading-tight">
+              Keski-Maan Kronikka &amp; Legendarium
+            </h1>
+            <p id="app-subtitle" class="text-xs text-parchmentMuted font-garamond italic tracking-wide">
+              Ardan aikakaudet, sukupuut, kartta, sormukset, tietovisa &amp; HD-julisteet
+            </p>
+          </div>
+        </div>
+
+        <!-- Utility Controls: Global Search, Audio Toggle, Language -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openGlobalSearch()" class="px-3 py-1.5 rounded-lg border border-gold/35 bg-slateDark hover:border-goldGlow text-xs text-parchmentMuted hover:text-goldGlow flex items-center gap-2 transition-colors">
+            <span>🔍</span>
+            <span data-i18n="globalSearchBtn">Haku</span>
+            <kbd class="hidden sm:inline px-1.5 py-0.5 text-[10px] rounded bg-obsidian border border-gold/30 text-goldGlow">/</kbd>
+          </button>
+
+          <button id="btn-audio-toggle" onclick="toggleAmbientAudio()" class="px-3 py-1.5 rounded-lg border border-gold/35 bg-slateDark hover:border-goldGlow text-xs text-parchmentMuted hover:text-goldGlow flex items-center gap-1.5 transition-colors" title="Ambient Harp/Drone">
+            <span id="audio-icon">🔇</span>
+            <span class="hidden sm:inline" data-i18n="audioLabel">Ääni</span>
+          </button>
+
+          <div class="inline-flex rounded-lg border border-gold/45 bg-slateDark p-0.5" role="group" aria-label="Language toggle">
+            <button id="btn-lang-fi" onclick="setLanguage('fi')" class="px-3 py-1 text-xs font-bold rounded-md transition-all bg-gold text-obsidian shadow">FI</button>
+            <button id="btn-lang-en" onclick="setLanguage('en')" class="px-3 py-1 text-xs font-bold rounded-md transition-all text-parchmentMuted hover:text-parchment">EN</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6-Tab Navigation -->
+      <nav class="mt-3 flex flex-wrap gap-1.5 border-t border-gold/20 pt-2.5">
+        <button id="tab-causal" onclick="switchView('causal')" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all border border-gold bg-gold/15 text-goldGlow flex items-center gap-1.5">
+          <span>🌿</span><span data-i18n="tabCausal">Kronologia</span>
+        </button>
+        <button id="tab-genealogy" onclick="switchView('genealogy')" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all border border-gold/25 bg-slateDark/80 text-parchmentMuted hover:text-parchment hover:border-gold/60 flex items-center gap-1.5">
+          <span>👑</span><span data-i18n="tabGenealogy">Sukupuut &amp; Hahmot</span>
+        </button>
+        <button id="tab-map" onclick="switchView('map')" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all border border-gold/25 bg-slateDark/80 text-parchmentMuted hover:text-parchment hover:border-gold/60 flex items-center gap-1.5">
+          <span>🗺️</span><span data-i18n="tabMap">Kartta</span>
+        </button>
+        <button id="tab-rings" onclick="switchView('rings')" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all border border-gold/25 bg-slateDark/80 text-parchmentMuted hover:text-parchment hover:border-gold/60 flex items-center gap-1.5">
+          <span>💍</span><span data-i18n="tabRings">Sormukset &amp; Esineet</span>
+        </button>
+        <button id="tab-works" onclick="switchView('works')" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all border border-gold/25 bg-slateDark/80 text-parchmentMuted hover:text-parchment hover:border-gold/60 flex items-center gap-1.5">
+          <span>📚</span><span data-i18n="tabWorks">Teokset &amp; Visa</span>
+        </button>
+        <button id="tab-posters" onclick="switchView('posters')" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all border border-gold/25 bg-slateDark/80 text-parchmentMuted hover:text-parchment hover:border-gold/60 flex items-center gap-1.5">
+          <span>🖼️</span><span data-i18n="tabPosters">Julistestudio</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 relative z-10">
+
+    <!-- ==================== TAB 1: KRONOLOGIA / TIMELINE ==================== -->
+    <section id="view-causal" class="space-y-5">
+      <div class="lore-card ornate-corners rounded-xl p-4 space-y-3.5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+          <!-- Search -->
+          <div class="lg:col-span-4 relative">
+            <input id="search-input" type="text" oninput="renderCausalTree()"
+              class="w-full bg-obsidian/90 border border-gold/35 rounded-lg pl-9 pr-3 py-2 text-sm text-parchment placeholder-parchmentMuted/60 focus:outline-none focus:border-goldGlow"
+              placeholder="Hae tapahtumaa, hahmoa tai teosta..." />
+            <svg class="w-4 h-4 text-gold/80 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 105 11a6 6 0 0012 0z" />
+            </svg>
+          </div>
+
+          <!-- Age Filters -->
+          <div class="lg:col-span-5 flex flex-wrap gap-1.5">
+            <button onclick="setAgeFilter('all')" data-age="all" class="age-pill px-2.5 py-1.5 rounded-md text-xs font-medium border border-gold bg-gold/20 text-goldGlow" data-i18n="filterAllAges">Kaikki</button>
+            <button onclick="setAgeFilter('BT')" data-age="BT" class="age-pill px-2.5 py-1.5 rounded-md text-xs font-medium border border-gold/25 bg-obsidian/70 text-parchmentMuted hover:text-parchment" data-i18n="ageBT">Alkuajat</button>
+            <button onclick="setAgeFilter('FA')" data-age="FA" class="age-pill px-2.5 py-1.5 rounded-md text-xs font-medium border border-gold/25 bg-obsidian/70 text-parchmentMuted hover:text-parchment" data-i18n="ageFA">1. aika</button>
+            <button onclick="setAgeFilter('SA')" data-age="SA" class="age-pill px-2.5 py-1.5 rounded-md text-xs font-medium border border-gold/25 bg-obsidian/70 text-parchmentMuted hover:text-parchment" data-i18n="ageSA">2. aika</button>
+            <button onclick="setAgeFilter('TA')" data-age="TA" class="age-pill px-2.5 py-1.5 rounded-md text-xs font-medium border border-gold/25 bg-obsidian/70 text-parchmentMuted hover:text-parchment" data-i18n="ageTA">3. aika</button>
+            <button onclick="setAgeFilter('FoA')" data-age="FoA" class="age-pill px-2.5 py-1.5 rounded-md text-xs font-medium border border-gold/25 bg-obsidian/70 text-parchmentMuted hover:text-parchment" data-i18n="ageFoA">4. aika</button>
+          </div>
+
+          <!-- View Mode Toggle (DAG vs Compact List) -->
+          <div class="lg:col-span-3 flex items-center justify-start lg:justify-end gap-2">
+            <div class="inline-flex rounded-lg border border-gold/40 bg-obsidian p-0.5">
+              <button id="btn-mode-dag" onclick="setTimelineMode('dag')" class="px-2.5 py-1 text-xs font-semibold rounded bg-gold text-obsidian" data-i18n="modeDAG">Syy-seurauspuu</button>
+              <button id="btn-mode-list" onclick="setTimelineMode('list')" class="px-2.5 py-1 text-xs font-semibold rounded text-parchmentMuted hover:text-parchment" data-i18n="modeList">Tiivis lista</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Legend & Active Work Filter -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-gold/15 text-xs text-parchmentMuted">
+          <div class="flex flex-wrap items-center gap-4">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-blue-400 inline-block"></span> <span data-i18n="legendCause">Syy (mikä johti tähän)</span></span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-emerald-400 inline-block"></span> <span data-i18n="legendEffect">Seuraus (mihin tämä johti)</span></span>
+            <span class="hidden sm:inline text-gold/90" data-i18n="legendTip">💡 Vie hiiri kortin päälle nähdäksesi ketjun, klikkaa avataksesi selitykset &amp; kirja/elokuvavertailun.</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="work-filter-select" onchange="setWorkFilterFromSelect(this.value)" class="bg-obsidian border border-gold/35 rounded-md px-2.5 py-1 text-xs text-parchment focus:outline-none focus:border-goldGlow">
+              <option value="" data-i18n="allWorksOpt">Kaikki teokset</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- DAG / List Wrapper -->
+      <div id="causal-canvas-wrapper" class="relative min-h-[400px]">
+        <svg id="causal-svg" class="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-visible"></svg>
+        <div id="causal-nodes-container" class="relative z-10 space-y-8 pb-12"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: SUKUPUUT & HAHMOT ==================== -->
+    <section id="view-genealogy" class="hidden space-y-5">
+      <div class="lore-card ornate-corners rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-cinzel text-lg font-bold text-goldGlow" data-i18n="genTitle">Keski-Maan sukupuut &amp; Hahmojen tietosanakirja</h2>
+          <p class="text-xs text-parchmentMuted" data-i18n="genSubtitle">Tutki viittä sukulinjaa tai selaa yli 26 keskeisen hahmon heraldisia profiileja.</p>
+        </div>
+        <div class="inline-flex rounded-lg border border-gold/40 bg-obsidian p-0.5 self-start sm:self-auto">
+          <button id="subtab-trees" onclick="setGenSubView('trees')" class="px-3.5 py-1.5 text-xs font-semibold rounded-md bg-gold text-obsidian" data-i18n="subTrees">Sukupuut (5)</button>
+          <button id="subtab-chars" onclick="setGenSubView('chars')" class="px-3.5 py-1.5 text-xs font-semibold rounded-md text-parchmentMuted hover:text-parchment" data-i18n="subChars">Hahmot (26)</button>
+        </div>
+      </div>
+
+      <!-- Sub-view A: Family Trees -->
+      <div id="gen-sub-trees" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div id="bloodline-tabs" class="flex flex-wrap gap-2"></div>
+          <div class="flex flex-wrap items-center gap-3 text-xs text-parchmentMuted">
+            <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 bg-gold/75 inline-block"></span> <span data-i18n="genLineDescent">Sukulinja</span></span>
+            <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 border-t-2 border-dashed border-fuchsia-400 inline-block"></span> <span data-i18n="genLineUnion">Liitto</span></span>
+            <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 border-t-2 border-dashed border-goldGlow inline-block"></span> <span data-i18n="genLineRing">Sormuksen siirtymä</span></span>
+            <button onclick="openActiveBloodlinePoster()" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-gold to-amber-500 hover:from-goldGlow hover:to-gold text-obsidian font-bold text-xs shadow-md flex items-center gap-1.5 transition-all">
+              <span>🖼️</span><span data-i18n="downloadTreePoster">Lataa sukupuu julisteena (HD)</span>
+            </button>
+          </div>
+        </div>
+        <div id="genealogy-wrapper" class="lore-card rounded-xl p-4 sm:p-6 relative overflow-x-auto">
+          <div id="genealogy-inner" class="relative min-w-[680px] py-4">
+            <svg id="genealogy-svg" class="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-visible"></svg>
+            <div id="genealogy-rows" class="relative z-10 space-y-10"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-view B: Character Encyclopedia -->
+      <div id="gen-sub-chars" class="hidden space-y-4">
+        <div class="relative max-w-md">
+          <input id="char-search-input" type="text" oninput="renderCharacterEncyclopedia()"
+            class="w-full bg-slateDark border border-gold/35 rounded-lg pl-9 pr-4 py-2 text-sm text-parchment placeholder-parchmentMuted/60 focus:outline-none focus:border-goldGlow"
+            placeholder="Hae hahmoa, rotua tai nimeä..." />
+          <svg class="w-4 h-4 text-gold/80 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 105 11a6 6 0 0012 0z" />
+          </svg>
+        </div>
+        <div id="char-encyclopedia-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: KESKI-MAAN KARTTA 2.0 ==================== -->
+    <section id="view-map" class="hidden space-y-4">
+      <div class="lore-card ornate-corners rounded-xl p-4 space-y-3">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-cinzel text-lg font-bold text-goldGlow" data-i18n="mapTitle">Keski-Maan &amp; Ardan interaktiivinen kartta 2.0</h2>
+            <p class="text-xs text-parchmentMuted" data-i18n="mapSubtitle">24 kohdetta, 5 animoitua matkareittiä ja ohjattu tarinakierros.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-story-tour" onclick="toggleStoryTour()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-gold to-amber-500 text-obsidian hover:from-goldGlow hover:to-gold transition-all shadow-md">
+              ▶ <span data-i18n="playTour">Toista Saattueen tarinakierros</span>
+            </button>
+            <div class="inline-flex rounded-lg border border-gold/40 bg-obsidian p-0.5">
+              <button onclick="zoomMap(0.2)" class="px-2.5 py-1 text-xs font-bold text-goldGlow hover:bg-gold/15 rounded">+</button>
+              <button onclick="zoomMap(-0.2)" class="px-2.5 py-1 text-xs font-bold text-goldGlow hover:bg-gold/15 rounded">−</button>
+              <button onclick="resetMapView()" class="px-2.5 py-1 text-xs font-semibold text-parchmentMuted hover:text-goldGlow rounded" data-i18n="mapReset">Nollaa</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 Journey Route Toggles -->
+        <div class="flex flex-wrap gap-2 pt-2 border-t border-gold/15">
+          <button id="route-btn-hobbit" onclick="toggleRoute('hobbit')" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-amber-400/50 bg-amber-950/40 text-amber-300">🐉 <span data-i18n="routeHobbit">Bilbon matka</span></button>
+          <button id="route-btn-fellowship" onclick="toggleRoute('fellowship')" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-emerald-400/50 bg-emerald-950/40 text-emerald-300">⚔️ <span data-i18n="routeFellowship">Saattue</span></button>
+          <button id="route-btn-mordor" onclick="toggleRoute('mordor')" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-rose-400/50 bg-rose-950/40 text-rose-300">🌋 <span data-i18n="routeMordor">Frodo &amp; Sam Mordoriin</span></button>
+          <button id="route-btn-hunters" onclick="toggleRoute('hunters')" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-sky-400/50 bg-sky-950/40 text-sky-300">🐎 <span data-i18n="routeHunters">Kolme metsästäjää</span></button>
+          <button id="route-btn-west" onclick="toggleRoute('west')" class="px-2.5 py-1 rounded-md text-xs font-semibold border border-purple-400/50 bg-purple-950/40 text-purple-300">⛵ <span data-i18n="routeWest">Purjehdus Länteen</span></button>
+        </div>
+
+        <!-- Story Tour Narration Banner -->
+        <div id="tour-banner" class="hidden rounded-lg bg-obsidian/90 border border-gold/60 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span id="tour-step-badge" class="text-[11px] font-bold uppercase tracking-wider text-goldGlow"></span>
+            <p id="tour-narration" class="text-sm font-garamond text-parchment mt-0.5"></p>
+          </div>
+          <button onclick="stopStoryTour()" class="px-2.5 py-1 rounded border border-gold/40 text-xs text-parchmentMuted hover:text-goldGlow shrink-0 self-start sm:self-center">⏹</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-8 lore-card rounded-xl overflow-hidden border-gold/45 bg-[#0b0d12]">
+          <div id="map-viewport" class="w-full h-[460px] sm:h-[580px] overflow-hidden cursor-grab active:cursor-grabbing relative select-none">
+            <svg id="middle-earth-svg" viewBox="0 0 1100 720" class="w-full h-full">
+              <defs>
+                <radialGradient id="seaGrad" cx="45%" cy="50%" r="65%">
+                  <stop offset="0%" stop-color="#151924" />
+                  <stop offset="100%" stop-color="#080a0f" />
+                </radialGradient>
+                <linearGradient id="landGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#25211a" />
+                  <stop offset="50%" stop-color="#1c1914" />
+                  <stop offset="100%" stop-color="#14120f" />
+                </linearGradient>
+                <linearGradient id="mordorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#2e1512" />
+                  <stop offset="100%" stop-color="#160a09" />
+                </linearGradient>
+                <filter id="goldGlowFilter" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="3" result="blur" />
+                  <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+                </filter>
+              </defs>
+
+              <g id="map-transform-group">
+                <rect x="0" y="0" width="1100" height="720" fill="url(#seaGrad)" />
+                <g stroke="rgba(212,175,55,0.06)" stroke-width="1">
+                  <line x1="0" y1="180" x2="1100" y2="180" /><line x1="0" y1="360" x2="1100" y2="360" /><line x1="0" y1="540" x2="1100" y2="540" />
+                  <line x1="275" y1="0" x2="275" y2="720" /><line x1="550" y1="0" x2="550" y2="720" /><line x1="825" y1="0" x2="825" y2="720" />
+                </g>
+
+                <!-- Valinor -->
+                <path d="M 18 140 Q 75 180 65 290 Q 82 390 45 480 Q 15 440 12 310 Z" fill="#231f17" stroke="#d4af37" stroke-width="1.2" stroke-opacity="0.6" />
+                <!-- Númenor -->
+                <path d="M 145 450 L 160 478 L 190 482 L 166 500 L 175 530 L 145 512 L 115 530 L 124 500 L 100 482 L 130 478 Z" fill="#1d1a14" stroke="#d4af37" stroke-width="1.2" stroke-dasharray="4 3" stroke-opacity="0.65" />
+                <!-- Beleriand -->
+                <path d="M 175 85 Q 250 75 290 120 Q 275 190 225 225 Q 165 200 155 140 Z" fill="rgba(212,175,55,0.04)" stroke="rgba(212,175,55,0.3)" stroke-width="1" stroke-dasharray="5 4" />
+                <!-- Middle-earth Landmass -->
+                <path d="M 275 75 C 340 55, 480 50, 620 60 C 760 65, 920 80, 1045 110 L 1060 630 C 950 650, 820 645, 730 610 C 670 590, 615 550, 560 565 C 500 580, 445 520, 415 470 C 380 420, 325 385, 290 340 C 265 305, 250 265, 285 235 C 250 210, 245 160, 275 125 Z" fill="url(#landGrad)" stroke="#d4af37" stroke-width="1.8" stroke-opacity="0.65" />
+                <!-- Mordor -->
+                <path d="M 745 455 L 935 450 L 950 570 L 755 575 Z" fill="url(#mordorGrad)" stroke="#c84b31" stroke-width="1.6" stroke-opacity="0.75" />
+
+                <!-- Rivers -->
+                <g fill="none" stroke="rgba(154, 180, 199, 0.45)" stroke-width="2.2" stroke-linecap="round">
+                  <path d="M 655 155 Q 645 250 658 340 Q 670 430 688 500 Q 675 555 645 595" />
+                  <path d="M 390 190 Q 382 245 365 315" stroke-width="1.5" />
+                </g>
+
+                <!-- Mountains -->
+                <g fill="none" stroke="#c8a962" stroke-width="1.5" stroke-opacity="0.65" stroke-linejoin="round">
+                  <path d="M 555 120 L 568 140 L 552 162 L 568 185 L 555 215 L 570 245 L 556 278 L 570 310 L 552 342 L 565 375" />
+                  <path d="M 520 465 L 550 452 L 580 470 L 615 462 L 645 480 L 680 485" />
+                  <path d="M 745 455 L 775 445 L 820 452 L 870 446 L 920 452" stroke="#c84b31" />
+                  <path d="M 745 455 L 755 500 L 748 545 L 760 575" stroke="#c84b31" />
+                  <path d="M 795 190 L 812 162 L 829 190" stroke-width="2" />
+                </g>
+
+                <!-- Forests -->
+                <g fill="rgba(52, 115, 76, 0.24)" stroke="rgba(74, 155, 104, 0.4)" stroke-width="1">
+                  <ellipse cx="755" cy="245" rx="68" ry="62" />
+                  <ellipse cx="595" cy="378" rx="28" ry="20" />
+                  <ellipse cx="622" cy="312" rx="22" ry="16" />
+                </g>
+
+                <!-- Labels -->
+                <g font-family="Cinzel, serif" fill="rgba(212,175,55,0.4)" letter-spacing="3" font-size="11" font-weight="600">
+                  <text x="95" y="340" transform="rotate(-12 95 340)">BELEGAER</text>
+                  <text x="175" y="130" font-size="9">BELERIAND</text>
+                  <text x="360" y="175">ERIADOR</text>
+                  <text x="595" y="425">ROHAN</text>
+                  <text x="615" y="535">GONDOR</text>
+                  <text x="810" y="535" fill="rgba(200,75,49,0.7)">MORDOR</text>
+                </g>
+
+                <!-- 5 Animated Journey Routes -->
+                <g id="map-routes-layer">
+                  <path id="path-hobbit" class="journey-path hidden" stroke="#fbbf24" d="M 365 245 Q 415 242 440 238 Q 495 236 530 232 Q 635 235 745 240 Q 785 210 812 178" />
+                  <path id="path-fellowship" class="journey-path hidden" stroke="#34d399" d="M 365 245 L 420 242 L 465 232 L 530 232 Q 555 275 568 308 Q 595 312 622 312 Q 645 355 655 415" />
+                  <path id="path-mordor" class="journey-path hidden" stroke="#fb7185" d="M 655 415 Q 695 455 718 485 L 748 492 Q 790 495 828 486" />
+                  <path id="path-hunters" class="journey-path hidden" stroke="#38bdf8" d="M 655 415 Q 620 400 595 378 L 615 458 L 565 448 Q 625 480 690 492" />
+                  <path id="path-west" class="journey-path hidden" stroke="#c084fc" d="M 365 245 L 280 220 Q 170 250 48 295" />
+                </g>
+
+                <!-- Pins Layer -->
+                <g id="map-pins-layer"></g>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div id="map-location-panel" class="lg:col-span-4 lore-card ornate-corners rounded-xl p-5 min-h-[320px] flex flex-col justify-between space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: SORMUKSET & ESINEET ==================== -->
+    <section id="view-rings" class="hidden space-y-6">
+      <div class="lore-card ornate-corners rounded-xl p-5">
+        <h2 class="font-cinzel text-lg sm:text-xl font-bold text-goldGlow" data-i18n="ringsTitle">20 Mahtisormusta &amp; Keski-Maan legendaariset esineet</h2>
+        <p class="text-xs sm:text-sm text-parchmentMuted mt-1" data-i18n="ringsSubtitle">Tutki Sormusten taontaa, kantajien ketjua ja kohtaloa sekä Ardan kuuluisimpia esineitä.</p>
+      </div>
+
+      <!-- 20 Rings of Power -->
+      <div class="space-y-3">
+        <h3 class="font-cinzel text-base font-bold text-gold flex items-center gap-2"><span>💍</span> <span data-i18n="ringsSectionTitle">Mahtisormukset (20)</span></h3>
+        <div id="rings-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- Legendary Artifacts -->
+      <div class="space-y-3 pt-2">
+        <h3 class="font-cinzel text-base font-bold text-elvenSilver flex items-center gap-2"><span>⚔️</span> <span data-i18n="artifactsSectionTitle">Legendaariset esineet (8)</span></h3>
+        <div id="artifacts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: TEOKSET & TIETOVISA ==================== -->
+    <section id="view-works" class="hidden space-y-6">
+      <!-- Progress Tracker & Sub-toggle -->
+      <div class="lore-card ornate-corners rounded-xl p-4 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-cinzel text-lg font-bold text-goldGlow" data-i18n="worksTitle">Kaikki Keski-Maan teokset &amp; Tietovisa</h2>
+            <p class="text-xs text-parchmentMuted" data-i18n="worksSubtitle">Merkitse lukemasi kirjat ja katsomasi elokuvat (tallentuu selaimeen) tai testaa tietosi 12 kysymyksen visassa.</p>
+          </div>
+          <div class="inline-flex rounded-lg border border-gold/40 bg-obsidian p-0.5 self-start md:self-auto">
+            <button id="subtab-works-guide" onclick="setWorksSubView('guide')" class="px-3.5 py-1.5 text-xs font-semibold rounded-md bg-gold text-obsidian" data-i18n="subWorksGuide">Teosopas (16)</button>
+            <button id="subtab-works-quiz" onclick="setWorksSubView('quiz')" class="px-3.5 py-1.5 text-xs font-semibold rounded-md text-parchmentMuted hover:text-parchment" data-i18n="subWorksQuiz">Tietovisa (12)</button>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div id="progress-bar-container" class="pt-2 border-t border-gold/15 space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-parchmentMuted font-medium" data-i18n="progressLabel">Oma edistymisesi Legendariumissa</span>
+            <span id="progress-stats" class="font-bold text-goldGlow">0 / 16 (0%)</span>
+          </div>
+          <div class="w-full h-2.5 bg-obsidian rounded-full overflow-hidden border border-gold/25">
+            <div id="progress-fill" class="h-full bg-gradient-to-r from-gold to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-view A: Works Guide -->
+      <div id="works-sub-guide" class="space-y-4">
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-order-chrono" onclick="setWorksOrder('chrono')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-gold bg-gold/20 text-goldGlow" data-i18n="orderChrono">Tarinan aikajärjestys</button>
+          <button id="btn-order-release" onclick="setWorksOrder('release')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-gold/25 bg-slateDark text-parchmentMuted hover:text-parchment" data-i18n="orderRelease">Julkaisujärjestys</button>
+          <button id="btn-order-beginner" onclick="setWorksOrder('beginner')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-gold/25 bg-slateDark text-parchmentMuted hover:text-parchment" data-i18n="orderBeginner">Suositeltu aloitusjärjestys</button>
+        </div>
+        <div id="works-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Sub-view B: Interactive Lore Quiz -->
+      <div id="works-sub-quiz" class="hidden">
+        <div id="quiz-container" class="lore-card ornate-corners rounded-2xl p-6 max-w-2xl mx-auto space-y-5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: JULISTESTUDIO (9 HD POSTERS) ==================== -->
+    <section id="view-posters" class="hidden space-y-5">
+      <div class="lore-card ornate-corners rounded-xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-cinzel text-lg sm:text-xl font-bold text-goldGlow" data-i18n="postersTitle">HD-Julistestudio (1200×1680 px)</h2>
+          <p class="text-xs sm:text-sm text-parchmentMuted mt-0.5" data-i18n="postersSubtitle">9 museotasoista julistetta (sis. 3 graafista sukupuuta) 3 eri värimaailmalla. Renderöidään suoraan valitulla kielellä ladattavaksi PNG-kuvaksi.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs text-parchmentMuted" data-i18n="posterThemeLabel">Teema:</span>
+          <button onclick="setPosterTheme('obsidian')" id="ptheme-obsidian" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-gold bg-gold/20 text-goldGlow" data-i18n="themeObsidian">Obsidiaani &amp; Kulta</button>
+          <button onclick="setPosterTheme('parchment')" id="ptheme-parchment" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-gold/25 bg-slateDark text-parchmentMuted hover:text-parchment" data-i18n="themeParchment">Vanha pergamentti</button>
+          <button onclick="setPosterTheme('silver')" id="ptheme-silver" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-gold/25 bg-slateDark text-parchmentMuted hover:text-parchment" data-i18n="themeSilver">Haltiahopea</button>
+        </div>
+      </div>
+
+      <div id="posters-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER (GITHUB PAGES POLISH) ==================== -->
+  <footer class="relative z-10 mt-12 border-t border-gold/25 bg-obsidian/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-parchmentMuted">
+      <div class="text-center sm:text-left space-y-1">
+        <p class="font-cinzel text-goldGlow font-semibold tracking-wide" data-i18n="footerTitle">Keski-Maan Kronikka &amp; Legendarium</p>
+        <p data-i18n="footerNote">Fanien tekemä interaktiivinen kronikka J. R. R. Tolkienin maailmasta. Ei kaupalliseen käyttöön.</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="btn-copy-link" onclick="copyShareableLink()" class="px-3.5 py-2 rounded-lg border border-gold/45 bg-slateDark hover:border-goldGlow hover:text-goldGlow text-parchment font-semibold transition-all flex items-center gap-2">
+          <span>🔗</span>
+          <span id="copy-link-label" data-i18n="copyLinkBtn">Kopioi linkki tähän näkymään</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== SLIDE-OVER EVENT DRAWER ==================== -->
+  <div id="event-drawer-backdrop" onclick="closeEventDrawer()" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-50 hidden"></div>
+  <aside id="event-drawer" class="fixed top-0 right-0 h-full w-full max-w-xl bg-slateDark border-l border-gold/45 z-50 transform translate-x-full transition-transform duration-300 ease-out flex flex-col shadow-2xl">
+    <div class="p-5 border-b border-gold/25 flex items-start justify-between gap-4 bg-obsidian/95">
+      <div>
+        <div id="drawer-era" class="text-xs font-semibold uppercase tracking-widest text-goldGlow mb-1"></div>
+        <h2 id="drawer-title" class="font-cinzel text-xl sm:text-2xl font-bold text-parchment"></h2>
+      </div>
+      <button onclick="closeEventDrawer()" class="p-2 rounded-lg border border-gold/35 text-parchmentMuted hover:text-goldGlow">✕</button>
+    </div>
+    <div id="drawer-body" class="p-5 overflow-y-auto flex-1 space-y-5"></div>
+  </aside>
+
+  <!-- ==================== CHARACTER BIO MODAL ==================== -->
+  <div id="char-modal-backdrop" onclick="closeCharModal()" class="fixed inset-0 bg-black/80 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="lore-card ornate-corners rounded-2xl max-w-lg w-full max-h-[88vh] flex flex-col overflow-hidden border-gold/55">
+      <div class="p-5 border-b border-gold/25 bg-obsidian/95 flex items-start justify-between gap-3">
+        <div>
+          <span id="char-modal-race" class="text-xs uppercase tracking-widest text-goldGlow font-semibold"></span>
+          <h3 id="char-modal-name" class="font-cinzel text-2xl font-bold text-parchment mt-0.5"></h3>
+          <p id="char-modal-aliases" class="text-xs text-elvenSilver italic mt-0.5"></p>
+        </div>
+        <button onclick="closeCharModal()" class="p-1.5 rounded-lg border border-gold/35 text-parchmentMuted hover:text-goldGlow">✕</button>
+      </div>
+      <div id="char-modal-body" class="p-5 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ==================== GLOBAL SEARCH MODAL ==================== -->
+  <div id="global-search-backdrop" onclick="closeGlobalSearch()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-start justify-center pt-16 p-4">
+    <div onclick="event.stopPropagation()" class="lore-card rounded-2xl max-w-xl w-full overflow-hidden border-gold/60">
+      <div class="p-3.5 border-b border-gold/25 bg-obsidian/95 flex items-center gap-3">
+        <span class="text-goldGlow">🔍</span>
+        <input id="global-search-input" type="text" oninput="runGlobalSearch()" class="w-full bg-transparent text-sm text-parchment placeholder-parchmentMuted focus:outline-none" placeholder="Hae tapahtumia, hahmoja, paikkoja tai esineitä..." />
+        <button onclick="closeGlobalSearch()" class="text-xs text-parchmentMuted hover:text-goldGlow px-2 py-1 rounded border border-gold/30">ESC</button>
+      </div>
+      <div id="global-search-results" class="p-3 max-h-[60vh] overflow-y-auto space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- ==================== POSTER LIGHTBOX MODAL ==================== -->
+  <div id="poster-modal-backdrop" onclick="closePosterModal()" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="lore-card rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden border-gold/60">
+      <div class="px-5 py-3.5 border-b border-gold/25 bg-obsidian/95 flex items-center justify-between gap-3">
+        <h3 id="poster-modal-title" class="font-cinzel text-base sm:text-lg font-bold text-goldGlow truncate"></h3>
+        <div class="flex items-center gap-2">
+          <button id="poster-modal-dl-btn" class="px-3.5 py-1.5 rounded-lg bg-gold text-obsidian text-xs font-bold hover:bg-goldGlow">⬇ PNG</button>
+          <button onclick="closePosterModal()" class="p-1.5 rounded-lg border border-gold/35 text-parchmentMuted hover:text-goldGlow">✕</button>
+        </div>
+      </div>
+      <div class="p-4 overflow-y-auto flex items-center justify-center bg-obsidian/70">
+        <img id="poster-modal-img" alt="Poster Preview" class="max-h-[75vh] w-auto rounded-lg border border-gold/40 shadow-2xl" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. UI TRANSLATIONS (100% FI / EN)
+    // =========================================================================
+    const UI_TEXT = {
+      fi: {
+        appTitle: 'Keski-Maan Kronikka & Legendarium',
+        appSubtitle: 'Ardan aikakaudet, sukupuut, kartta, sormukset, tietovisa & HD-julisteet',
+        globalSearchBtn: 'Pikahaku',
+        audioLabel: 'Ääni',
+        tabCausal: 'Kronologia',
+        tabGenealogy: 'Sukupuut & Hahmot',
+        tabMap: 'Kartta',
+        tabRings: 'Sormukset & Esineet',
+        tabWorks: 'Teokset & Visa',
+        tabPosters: 'Julistestudio',
+        searchPlaceholder: 'Hae tapahtumaa, hahmoa tai teosta...',
+        filterAllAges: 'Kaikki',
+        ageBT: 'Alkuajat', ageFA: '1. aika', ageSA: '2. aika', ageTA: '3. aika', ageFoA: '4. aika',
+        modeDAG: 'Syy-seurauspuu', modeList: 'Tiivis lista',
+        legendCause: 'Syy (mikä johti tähän)', legendEffect: 'Seuraus (mihin tämä johti)',
+        legendTip: '💡 Vie hiiri kortin päälle nähdäksesi ketjun, klikkaa avataksesi selitykset & kirja/elokuvavertailun.',
+        allWorksOpt: 'Kaikki teokset',
+        whatLedToThis: 'Mikä johti tähän (Syyt)', whatThisLedTo: 'Mihin tämä johti (Seuraukset)',
+        canonVsAdapt: 'Kirja-kaanon vs. Elokuva / Sarja',
+        keyCharacters: 'Keskeiset henkilöt', featuredIn: 'Teokset',
+        noCauses: 'Alkutapahtuma — Ardan historian alku.', noEffects: 'Kronikan päätös.',
+        viewOnMap: 'Näytä kartalla',
+        genTitle: 'Keski-Maan sukupuut & Hahmojen tietosanakirja',
+        genSubtitle: 'Tutki viittä sukulinjaa tai selaa 26 keskeisen hahmon heraldisia profiileja.',
+        subTrees: 'Sukupuut (5)', subChars: 'Hahmot (26)',
+        genLineDescent: 'Sukulinja', genLineUnion: 'Liitto', genLineRing: 'Sormuksen siirtymä',
+        downloadTreePoster: 'Lataa sukupuu julisteena (HD)',
+        mapTitle: 'Keski-Maan & Ardan interaktiivinen kartta 2.0',
+        mapSubtitle: '24 kohdetta, 5 animoitua matkareittiä ja ohjattu Saattueen tarinakierros.',
+        playTour: 'Toista Saattueen tarinakierros', stopTour: 'Pysäytä kierros',
+        mapReset: 'Nollaa', mapEventsHere: 'Tapahtumat tässä kohteessa',
+        mapNoEvents: 'Legendaarinen kohde Keski-Maan suurten matkojen varrella.',
+        routeHobbit: 'Bilbon matka', routeFellowship: 'Saattue', routeMordor: 'Frodo & Sam Mordoriin',
+        routeHunters: 'Kolme metsästäjää', routeWest: 'Purjehdus Länteen',
+        ringsTitle: '20 Mahtisormusta & Keski-Maan legendaariset esineet',
+        ringsSubtitle: 'Tutki Sormusten taontaa, kantajien ketjua ja kohtaloa sekä Ardan kuuluisimpia esineitä.',
+        ringsSectionTitle: 'Mahtisormukset (20)', artifactsSectionTitle: 'Legendaariset esineet (8)',
+        forger: 'Takoja', bearers: 'Kantajat', powers: 'Voimat', fate: 'Kohtalo',
+        worksTitle: 'Kaikki Keski-Maan teokset & Tietovisa',
+        worksSubtitle: 'Merkitse lukemasi kirjat ja katsomasi elokuvat (tallentuu selaimeen) tai testaa tietosi 12 kysymyksen visassa.',
+        subWorksGuide: 'Teosopas (16)', subWorksQuiz: 'Tietovisa (12)',
+        progressLabel: 'Oma edistymisesi Legendariumissa',
+        orderChrono: 'Tarinan aikajärjestys', orderRelease: 'Julkaisujärjestys', orderBeginner: 'Suositeltu aloitusjärjestys',
+        markDone: 'Luettu / Katsottu', viewEventsBtn: 'Näytä tapahtumat →',
+        postersTitle: 'HD-Julistestudio (1200×1680 px)',
+        postersSubtitle: '9 museotasoista julistetta (sis. 3 graafista sukupuuta) 3 eri värimaailmalla. Renderöidään suoraan valitulla kielellä ladattavaksi PNG-kuvaksi.',
+        posterThemeLabel: 'Teema:', themeObsidian: 'Obsidiaani & Kulta', themeParchment: 'Vanha pergamentti', themeSilver: 'Haltiahopea',
+        downloadPoster: 'Lataa PNG (HD)', previewPoster: 'Suurenna',
+        charEvents: 'Tärkeimmät tapahtumat', charLifespan: 'Elinaika / Status',
+        quizQuestion: 'Kysymys', quizScore: 'Pisteet', quizNext: 'Seuraava kysymys →', quizFinish: 'Näytä tulokset', quizRestart: 'Pelaa uudelleen',
+        quizRank: 'Arvonimesi Keski-Maassa',
+        quizBest: 'Ennätys',
+        footerTitle: 'Keski-Maan Kronikka & Legendarium',
+        footerNote: 'Fanien tekemä interaktiivinen kronikka J. R. R. Tolkienin maailmasta. Ei kaupalliseen käyttöön.',
+        copyLinkBtn: 'Kopioi linkki tähän näkymään',
+        copyLinkDone: 'Linkki kopioitu!',
+        noResults: 'Hakuehdoilla ei löytynyt tuloksia.'
+      },
+      en: {
+        appTitle: 'Middle-earth Chronicle & Legendarium',
+        appSubtitle: 'Ages of Arda, Family Trees, Interactive Map, Rings, Lore Quiz & HD Posters',
+        globalSearchBtn: 'Search',
+        audioLabel: 'Audio',
+        tabCausal: 'Timeline',
+        tabGenealogy: 'Trees & Characters',
+        tabMap: 'Map 2.0',
+        tabRings: 'Rings & Artifacts',
+        tabWorks: 'Works & Quiz',
+        tabPosters: 'Poster Studio',
+        searchPlaceholder: 'Search events, characters, or works...',
+        filterAllAges: 'All',
+        ageBT: 'Before Time', ageFA: '1st Age', ageSA: '2nd Age', ageTA: '3rd Age', ageFoA: '4th Age',
+        modeDAG: 'Cause-Effect Graph', modeList: 'Compact List',
+        legendCause: 'Cause (Led to this)', legendEffect: 'Effect (Result)',
+        legendTip: '💡 Hover a card to trace its causal chain; click for full details & Book vs. Film comparison.',
+        allWorksOpt: 'All Works',
+        whatLedToThis: 'What Led to This (Causes)', whatThisLedTo: 'What This Led To (Consequences)',
+        canonVsAdapt: 'Book Canon vs. Film / Series Adaptation',
+        keyCharacters: 'Key Characters', featuredIn: 'Featured In',
+        noCauses: 'Genesis event — the beginning of Arda.', noEffects: 'Closing of the chronicle.',
+        viewOnMap: 'View on Map',
+        genTitle: 'Middle-earth Family Trees & Character Encyclopedia',
+        genSubtitle: 'Explore 5 interactive lineages or browse 26 major characters with heraldic profiles.',
+        subTrees: 'Family Trees (5)', subChars: 'Characters (26)',
+        genLineDescent: 'Lineage', genLineUnion: 'Union', genLineRing: 'Ring Transfer',
+        downloadTreePoster: 'Download Tree Poster (HD)',
+        mapTitle: 'Interactive Map of Middle-earth & Arda 2.0',
+        mapSubtitle: '24 clickable locations, 5 animated journey routes, and guided Fellowship Story Tour.',
+        playTour: 'Play Fellowship Story Journey', stopTour: 'Stop Tour',
+        mapReset: 'Reset', mapEventsHere: 'Events at This Location',
+        mapNoEvents: 'A legendary landmark along the great journeys of Middle-earth.',
+        routeHobbit: 'Bilbo\'s Quest', routeFellowship: 'The Fellowship', routeMordor: 'Frodo & Sam to Mordor',
+        routeHunters: 'Three Hunters', routeWest: 'Voyage to the West',
+        ringsTitle: 'The 20 Rings of Power & Legendary Artifacts',
+        ringsSubtitle: 'Explore the forging, bearers, powers, and fates of the Rings and Arda\'s greatest relics.',
+        ringsSectionTitle: 'The 20 Rings of Power', artifactsSectionTitle: 'Legendary Artifacts (8)',
+        forger: 'Forger', bearers: 'Bearers', powers: 'Powers', fate: 'Final Fate',
+        worksTitle: 'Complete Works Guide & Lore Quiz',
+        worksSubtitle: 'Track your personal reading/watching progress (saved locally) or test your knowledge in the 12-question quiz.',
+        subWorksGuide: 'Works Guide (16)', subWorksQuiz: 'Lore Quiz (12)',
+        progressLabel: 'Your Legendarium Progress',
+        orderChrono: 'In-Universe Chronological', orderRelease: 'Release Order', orderBeginner: 'Recommended Beginner Order',
+        markDone: 'Read / Watched', viewEventsBtn: 'Show events →',
+        postersTitle: 'HD Poster Studio (1200×1680 px)',
+        postersSubtitle: '9 museum-grade collector posters (incl. 3 illustrated family trees) in 3 visual themes. Rendered dynamically in your active language as PNG.',
+        posterThemeLabel: 'Theme:', themeObsidian: 'Obsidian & Gold', themeParchment: 'Aged Parchment', themeSilver: 'Elven Midnight Silver',
+        downloadPoster: 'Download PNG (HD)', previewPoster: 'Preview',
+        charEvents: 'Key Timeline Events', charLifespan: 'Lifespan / Status',
+        quizQuestion: 'Question', quizScore: 'Score', quizNext: 'Next Question →', quizFinish: 'See Results', quizRestart: 'Play Again',
+        quizRank: 'Your Middle-earth Rank',
+        quizBest: 'High Score',
+        footerTitle: 'Middle-earth Chronicle & Legendarium',
+        footerNote: 'Fan-made interactive chronicle of J. R. R. Tolkien\'s Legendarium. Non-commercial tribute.',
+        copyLinkBtn: 'Copy shareable link',
+        copyLinkDone: 'Link copied!',
+        noResults: 'No results matched your search.'
+      }
+    };
+
+    const AGES_META = [
+      { id: 'BT', fi: 'Alkuajat — Ennen Auringon nousua', en: 'Before Time — Years of the Lamps & Trees', span: 'YT', color: 'text-amber-200' },
+      { id: 'FA', fi: 'Ensimmäinen aika — Silmarilien sota', en: 'First Age — War of the Jewels', span: 'FA 1 – 590', color: 'text-amber-400' },
+      { id: 'SA', fi: 'Toinen aika — Sormukset & Númenor', en: 'Second Age — The Rings & Númenor', span: 'SA 1 – 3441', color: 'text-goldGlow' },
+      { id: 'TA', fi: 'Kolmas aika — Sormuksen sota', en: 'Third Age — The War of the Ring', span: 'TA 1 – 3021', color: 'text-emerald-400' },
+      { id: 'FoA', fi: 'Neljäs aika — Ihmisten valtakunta', en: 'Fourth Age — Dominion of Men', span: 'FoA 1+', color: 'text-sky-300' }
+    ];
+
+    // =========================================================================
+    // 2. WORKS CATALOG (16 BOOKS, FILMS, ANIMATIONS & SERIES)
+    // =========================================================================
+    const WORKS = [
+      { id: 'silmarillion', type: 'book', releaseYear: 1977, chronoOrder: 1, beginnerOrder: 7, title: { fi: 'Silmarillion', en: 'The Silmarillion' }, era: { fi: 'Alkuajat – 3. aika', en: 'Before Time – 3rd Age' }, desc: { fi: 'Ardan luomiskertomus, Valinorin puut, Silmarilien sota ja Númenorin tuho.', en: 'Creation of Arda, the Two Trees, War of the Jewels, and the Fall of Númenor.' } },
+      { id: 'beren_luthien', type: 'book', releaseYear: 2017, chronoOrder: 2, beginnerOrder: 11, title: { fi: 'Beren ja Lúthien', en: 'Beren and Lúthien' }, era: { fi: '1. aika', en: 'First Age' }, desc: { fi: 'Kuolevaisen miehen ja kuolemattoman haltianeidon rakkaus ja Silmarilin ryöstö Morgothilta.', en: 'The love of a mortal man and an immortal Elf-maiden and the quest for a Silmaril.' } },
+      { id: 'children_hurin', type: 'book', releaseYear: 2007, chronoOrder: 3, beginnerOrder: 10, title: { fi: 'Húrinin lasten tarina', en: 'The Children of Húrin' }, era: { fi: '1. aika', en: 'First Age' }, desc: { fi: 'Traaginen saaga Túrin Turambarista, Glaurung-lohikäärmeestä ja Morgothin kirouksesta.', en: 'The tragic saga of Túrin Turambar, Glaurung the dragon, and Morgoth\'s curse.' } },
+      { id: 'fall_gondolin', type: 'book', releaseYear: 2018, chronoOrder: 4, beginnerOrder: 12, title: { fi: 'Gondolinin tuho', en: 'The Fall of Gondolin' }, era: { fi: '1. aika', en: 'First Age' }, desc: { fi: 'Kätketyn haltiakaupungin loisto, Tuorin saapuminen ja petollinen tuho.', en: 'The glory of the hidden Elven city, Tuor\'s arrival, and its treacherous fall.' } },
+      { id: 'fall_numenor', type: 'book', releaseYear: 2022, chronoOrder: 5, beginnerOrder: 9, title: { fi: 'Númenorin tuho (kokoelma)', en: 'The Fall of Númenor' }, era: { fi: '2. aika', en: 'Second Age' }, desc: { fi: 'Toisen ajan tapahtumat koottuna: Mahtisormukset, Númenor ja Viimeinen liitto.', en: 'All Second Age writings compiled: Rings of Power, Númenor, and Last Alliance.' } },
+      { id: 'rop_series', type: 'series', releaseYear: 2022, chronoOrder: 6, beginnerOrder: 13, title: { fi: 'Mahtisormukset (TV-sarja)', en: 'The Rings of Power (TV Series)' }, era: { fi: '2. aika', en: 'Second Age' }, desc: { fi: 'Amazonin suursarja, joka dramatisoi tiivistetysti Toisen ajan ja Sormusten taonnan.', en: 'Amazon Prime series dramatizing a compressed Second Age and the forging of the Rings.' } },
+      { id: 'unfinished_tales', type: 'book', releaseYear: 1980, chronoOrder: 7, beginnerOrder: 8, title: { fi: 'Keskeneräisten tarujen kirja', en: 'Unfinished Tales' }, era: { fi: '1. – 3. aika', en: '1st – 3rd Age' }, desc: { fi: 'Syventäviä kertomuksia velhokunnasta (Istari), Númenorista ja Sormuksen etsinnästä.', en: 'Deep lore on the Istari, Númenor, Isildur\'s disaster, and the Hunt for the Ring.' } },
+      { id: 'war_rohirrim', type: 'film', releaseYear: 2024, chronoOrder: 8, beginnerOrder: 14, title: { fi: 'Rohirrimin sota (Animaatioelokuva)', en: 'The War of the Rohirrim (Anime Film)' }, era: { fi: '3. aika (TA 2758)', en: 'Third Age (TA 2758)' }, desc: { fi: 'Helm Vasarakouran ja Héra-tyttären puolustustaistelu 183 vuotta ennen Sormuksen sotaa.', en: 'Helm Hammerhand and his daughter Héra defending Rohan 183 years before LOTR.' } },
+      { id: 'hobbit_book', type: 'book', releaseYear: 1937, chronoOrder: 9, beginnerOrder: 1, title: { fi: 'Hobitti eli sinne ja takaisin (Kirja)', en: 'The Hobbit (Novel)' }, era: { fi: '3. aika (TA 2941)', en: 'Third Age (TA 2941)' }, desc: { fi: 'Bilbo Reppulin seikkailu Ereborille, Smaugin kukistuminen ja Valtasormuksen löytyminen.', en: 'Bilbo Baggins\'s adventure to Erebor, the fall of Smaug, and finding the One Ring.' } },
+      { id: 'hobbit_films', type: 'film', releaseYear: 2012, chronoOrder: 10, beginnerOrder: 5, title: { fi: 'Hobitti-elokuvatrilogia', en: 'The Hobbit Film Trilogy' }, era: { fi: '3. aika (TA 2941)', en: 'Third Age (TA 2941)' }, desc: { fi: 'Peter Jacksonin 3 elokuvaa: Odottamaton matka, Smaugin autioittama maa ja Viiden armeijan taistelu.', en: 'Peter Jackson\'s 3 films expanding Bilbo\'s journey with the White Council at Dol Guldur.' } },
+      { id: 'hunt_gollum', type: 'film', releaseYear: 2027, chronoOrder: 11, beginnerOrder: 15, title: { fi: 'The Hunt for Gollum (Elokuva)', en: 'The Hunt for Gollum (Upcoming Film)' }, era: { fi: '3. aika (TA 3001–3017)', en: 'Third Age (TA 3001–3017)' }, desc: { fi: 'Andy Serkisin ohjaama elokuva Aragornin ja Gandalfin Klonkun etsinnästä ennen Saattuetta.', en: 'Directed by Andy Serkis: Aragorn and Gandalf\'s secret hunt for Gollum.' } },
+      { id: 'lotr_book', type: 'book', releaseYear: 1954, chronoOrder: 12, beginnerOrder: 2, title: { fi: 'Taru sormusten herrasta (Kirjat I–III)', en: 'The Lord of the Rings (Novels)' }, era: { fi: '3. aika (TA 3018–3021)', en: 'Third Age (TA 3018–3021)' }, desc: { fi: 'Tolkienin pääteos: Sormuksen ritarit, Kaksi tornia ja Kuninkaan paluu liitteineen.', en: 'Tolkien\'s magnum opus: Fellowship, Two Towers, Return of the King, and Appendices.' } },
+      { id: 'lotr_fotr', type: 'film', releaseYear: 2001, chronoOrder: 13, beginnerOrder: 3, title: { fi: 'Sormuksen ritarit (Elokuva)', en: 'The Fellowship of the Ring (Film)' }, era: { fi: '3. aika (TA 3018–3019)', en: 'Third Age (TA 3018–3019)' }, desc: { fi: 'Saattueen synty Rivendellissä, Morian kaivokset ja Amon Henin hajoaminen.', en: 'Formation of the Fellowship at Rivendell, Mines of Moria, and Breaking at Amon Hen.' } },
+      { id: 'lotr_ttt', type: 'film', releaseYear: 2002, chronoOrder: 14, beginnerOrder: 4, title: { fi: 'Kaksi tornia (Elokuva)', en: 'The Two Towers (Film)' }, era: { fi: '3. aika (TA 3019)', en: 'Third Age (TA 3019)' }, desc: { fi: 'Helmin syvänteen taistelu, enttien marssi Rautapihaan ja Frodo Klonkun opastamana.', en: 'Battle of Helm\'s Deep, March of the Ents on Isengard, and Frodo guided by Gollum.' } },
+      { id: 'lotr_rotk', type: 'film', releaseYear: 2003, chronoOrder: 15, beginnerOrder: 6, title: { fi: 'Kuninkaan paluu (Elokuva)', en: 'The Return of the King (Film)' }, era: { fi: '3. aika (TA 3019–3021)', en: 'Third Age (TA 3019–3021)' }, desc: { fi: 'Pelennorin kentät, Mustan portin taistelu, Tuomiovuori ja purjehdus Länteen.', en: 'Pelennor Fields, Battle of the Morannon, Mount Doom, and sailing into the West.' } },
+      { id: 'bakshi_anim', type: 'film', releaseYear: 1978, chronoOrder: 16, beginnerOrder: 16, title: { fi: 'Klassikkoanimaatiot (1977–1980)', en: 'Classic Animated Films (1977–1980)' }, era: { fi: '3. aika', en: 'Third Age' }, desc: { fi: 'Rankin/Bassin Hobitti & Kuninkaan paluu sekä Ralph Bakshin rotoskoopattu Taru sormusten herrasta.', en: 'Rankin/Bass\'s The Hobbit & Return of the King and Ralph Bakshi\'s 1978 LOTR.' } }
+    ];
+
+    // =========================================================================
+    // 3. LOCATIONS (24 MAP POINTS)
+    // =========================================================================
+    const LOCATIONS = [
+      { id: 'valinor', x: 48, y: 295, name: { fi: 'Valinor (Kuolemattomat maat)', en: 'Valinor (Undying Lands)' }, region: { fi: 'Aman, Länsi', en: 'Aman, Far West' }, desc: { fi: 'Valarin pyhä valtakunta ja Kahden puun maa meren takana.', en: 'Sacred realm of the Valar and the Two Trees across the Sundering Seas.' } },
+      { id: 'numenor', x: 145, y: 492, name: { fi: 'Númenor (Tähtisaari)', en: 'Númenor (Star-Isle)' }, region: { fi: 'Belegaer', en: 'Great Sea' }, desc: { fi: 'Dúnedainin mahtava saarivaltakunta, joka upposi mereen SA 3319.', en: 'Mighty island kingdom of the Dúnedain, sunk beneath the waves in SA 3319.' } },
+      { id: 'beleriand', x: 215, y: 150, name: { fi: 'Beleriand (Gondolin & Angband)', en: 'Beleriand (Gondolin & Angband)' }, region: { fi: 'Muinaismaa', en: 'Sunken West' }, desc: { fi: 'Ensimmäisen ajan taistelukenttä, joka vajosi mereen Vihan sodan lopussa.', en: 'Battleground of the First Age, submerged at the end of the War of Wrath.' } },
+      { id: 'grey_havens', x: 280, y: 220, name: { fi: 'Harmaat satamat (Mithlond)', en: 'Grey Havens (Mithlond)' }, region: { fi: 'Lindon', en: 'Lindon' }, desc: { fi: 'Círdanin hallitsema satama, josta haltiat ja Sormuksen kantajat purjehtivat Länteen.', en: 'Círdan\'s ancient port from which Elves and Ring-bearers sail to Valinor.' } },
+      { id: 'shire', x: 365, y: 245, name: { fi: 'Kontu (Repunpää)', en: 'The Shire (Bag End)' }, region: { fi: 'Eriador', en: 'Eriador' }, desc: { fi: 'Hobittien rauhallinen kotimaa sekä Bilbon, Frodon ja Samin koti.', en: 'Peaceful homeland of the Hobbits and home of Bilbo, Frodo, and Sam.' } },
+      { id: 'bree', x: 420, y: 242, name: { fi: 'Bri (Pomppiva Poni)', en: 'Bree (The Prancing Pony)' }, region: { fi: 'Eriador', en: 'Eriador' }, desc: { fi: 'Risteyskaupunki, jossa Frodo tapasi Aragornin (Konkarin).', en: 'Crossroads village where Frodo first met Aragorn (Strider).' } },
+      { id: 'weathertop', x: 465, y: 232, name: { fi: 'Viimapää (Amon Sûl)', en: 'Weathertop (Amon Sûl)' }, region: { fi: 'Eriador', en: 'Eriador' }, desc: { fi: 'Muinaisen vartiotornin rauniot, joissa Noitakuningas haavoitti Frodoa.', en: 'Ruined watchtower where the Witch-king stabbed Frodo with a Morgul-blade.' } },
+      { id: 'rivendell', x: 530, y: 232, name: { fi: 'Rivendell (Imladris)', en: 'Rivendell (Imladris)' }, region: { fi: 'Sumuvuorten länsipuoli', en: 'West of Misty Mountains' }, desc: { fi: 'Elrondin kätketty laakso, jossa perustettiin Sormuksen saattue.', en: 'Elrond\'s hidden sanctuary where the Fellowship of the Ring was formed.' } },
+      { id: 'eregion', x: 510, y: 295, name: { fi: 'Eregion (Paatsamamaa)', en: 'Eregion (Hollin)' }, region: { fi: 'Eriador', en: 'Eriador' }, desc: { fi: 'Celebrimborin seppien valtakunta, jossa taottiin Mahtisormukset.', en: 'Realm of Celebrimbor\'s Elven-smiths where the Rings of Power were forged.' } },
+      { id: 'moria', x: 568, y: 308, name: { fi: 'Moria (Khazad-dûm)', en: 'Moria (Khazad-dûm)' }, region: { fi: 'Sumuvuoret', en: 'Misty Mountains' }, desc: { fi: 'Kääpiöiden suurin valtakunta ja Durinin turman (Balrogin) synkkä pesä.', en: 'Greatest Dwarf kingdom and dark lair of Durin\'s Bane (the Balrog).' } },
+      { id: 'lothlorien', x: 622, y: 312, name: { fi: 'Lothlórien', en: 'Lothlórien' }, region: { fi: 'Anduinin laakso', en: 'Anduin Vale' }, desc: { fi: 'Galadrielin ja Celebornin kultainen metsävaltakunta.', en: 'Golden woodland realm of Lady Galadriel and Lord Celeborn.' } },
+      { id: 'fangorn', x: 595, y: 378, name: { fi: 'Fangornin metsä', en: 'Fangorn Forest' }, region: { fi: 'Sumuvuorten eteläpää', en: 'Southern Misty Mountains' }, desc: { fi: 'Ikivanha metsä, jossa Puuparta ja entit vartioivat puita.', en: 'Ancient forest where Treebeard and the Ents shepherd the trees.' } },
+      { id: 'isengard', x: 560, y: 405, name: { fi: 'Rautapiha (Orthanc)', en: 'Isengard (Orthanc)' }, region: { fi: 'Rohanin sola', en: 'Gap of Rohan' }, desc: { fi: 'Sarumanin linnoitus, jonka entit tuhosivat tulvavedellä.', en: 'Saruman\'s fortress, drowned and overthrown by the March of the Ents.' } },
+      { id: 'helms_deep', x: 565, y: 448, name: { fi: 'Helmin syvänne (Ämyrilinna)', en: 'Helm\'s Deep (Hornburg)' }, region: { fi: 'Rohan', en: 'Rohan' }, desc: { fi: 'Rohanin valloittamaton vuoristolinnoitus Helm Vasarakouran ajoista lähtien.', en: 'Rohan\'s mountain stronghold since the days of Helm Hammerhand.' } },
+      { id: 'edoras', x: 615, y: 458, name: { fi: 'Edoras (Meduseld)', en: 'Edoras (Meduseld)' }, region: { fi: 'Rohan', en: 'Rohan' }, desc: { fi: 'Rohanin kuninkaiden kultainen sali Valkoisten vuorten juurella.', en: 'Golden Hall of the Kings of Rohan at the foot of the White Mountains.' } },
+      { id: 'amon_hen', x: 655, y: 415, name: { fi: 'Amon Hen (Parth Galen)', en: 'Amon Hen (Parth Galen)' }, region: { fi: 'Anduin', en: 'Anduin' }, desc: { fi: 'Paikka, jossa Boromir kaatui ja Saattue hajosi kolmeen osaan.', en: 'Where Boromir fell heroically and the Fellowship broke into three paths.' } },
+      { id: 'dol_guldur', x: 745, y: 300, name: { fi: 'Dol Guldur', en: 'Dol Guldur' }, region: { fi: 'Synkmetsä', en: 'Mirkwood' }, desc: { fi: 'Sauronin salainen linnoitus Noitana ennen paluuta Mordoriin.', en: 'Sauron\'s secret fortress as the Necromancer before returning to Mordor.' } },
+      { id: 'mirkwood', x: 745, y: 240, name: { fi: 'Synkmetsä (Thranduilin salit)', en: 'Mirkwood (Woodland Realm)' }, region: { fi: 'Rhovanion', en: 'Rhovanion' }, desc: { fi: 'Thranduilin ja Legolasin metsähaltioiden valtakunta.', en: 'Woodland Elf kingdom ruled by King Thranduil, father of Legolas.' } },
+      { id: 'erebor', x: 812, y: 178, name: { fi: 'Erebor (Yksinäinen vuori)', en: 'Erebor (Lonely Mountain)' }, region: { fi: 'Rhovanion', en: 'Rhovanion' }, desc: { fi: 'Thorin Tammikilven perintövaltakunta, jonka lohikäärme Smaug valtasi.', en: 'Dwarven kingdom beneath the mountain reclaimed from Smaug the dragon.' } },
+      { id: 'minas_tirith', x: 690, y: 492, name: { fi: 'Minas Tirith', en: 'Minas Tirith' }, region: { fi: 'Gondor', en: 'Gondor' }, desc: { fi: 'Gondorin seitsenkertainen Valkoinen kaupunki ja Pelennorin kenttien näyttämö.', en: 'Seven-tiered White City of Gondor and site of the Pelennor Fields.' } },
+      { id: 'osgiliath', x: 718, y: 485, name: { fi: 'Osgiliath', en: 'Osgiliath' }, region: { fi: 'Gondor', en: 'Gondor' }, desc: { fi: 'Gondorin muinainen pääkaupunki Anduin-joen molemmin puolin.', en: 'Ancient ruined capital of Gondor straddling the River Anduin.' } },
+      { id: 'minas_morgul', x: 748, y: 492, name: { fi: 'Minas Morgul', en: 'Minas Morgul' }, region: { fi: 'Ephel Dúath', en: 'Ephel Dúath' }, desc: { fi: 'Noitakuninkaan ja sormusaaveiden kirottu linnoitus.', en: 'Cursed fortress of the Witch-king and the Nazgûl.' } },
+      { id: 'black_gate', x: 785, y: 448, name: { fi: 'Musta portti (Morannon)', en: 'Black Gate (Morannon)' }, region: { fi: 'Mordor', en: 'Mordor' }, desc: { fi: 'Mordorin pohjoinen portti, jossa Aragorn harhautti Sauronin katseen.', en: 'Northern gate of Mordor where Aragorn diverted Sauron\'s Eye.' } },
+      { id: 'mount_doom', x: 828, y: 486, name: { fi: 'Tuomiovuori (Orodruin)', en: 'Mount Doom (Orodruin)' }, region: { fi: 'Mordor', en: 'Mordor' }, desc: { fi: 'Tulivuori, jossa Valtasormus taottiin (SA 1600) ja tuhottiin (TA 3019).', en: 'Volcano where the One Ring was forged (SA 1600) and unmade (TA 3019).' } }
+    ];
+
+    // =========================================================================
+    // 4. CHARACTERS ENCYCLOPEDIA (26 HEROES, KINGS & DARK LORDS)
+    // =========================================================================
+    const CHARACTERS = {
+      eru: { name: 'Eru Ilúvatar', aliases: 'The One', race: { fi: 'Luoja', en: 'Supreme Creator' }, lifespan: { fi: 'Ikuinen', en: 'Eternal' }, emblem: 'star', bio: { fi: 'Kaikkeuden ja Ainurin luoja, joka sytytti Salaisen tulen ja lauloi Eän olemassaoloon.', en: 'Creator of the Ainur and Arda, keeper of the Flame Imperishable.' }, events: ['ev_ainulindale', 'ev_numenor_fall'] },
+      morgoth: { name: 'Morgoth (Melkor)', aliases: 'Bauglir, Dark Enemy', race: { fi: 'Vala (langennut)', en: 'Fallen Vala' }, lifespan: { fi: 'Karkotettu Tyhjyyteen (FA 590)', en: 'Cast into the Void (FA 590)' }, emblem: 'eye', bio: { fi: 'Ensimmäinen Musta ruhtinas, joka tuhosi Valinorin puut ja varasti Silmarilit.', en: 'First Dark Lord who destroyed the Two Trees and stole the Silmarils.' }, events: ['ev_ainulindale', 'ev_silmarils', 'ev_war_wrath'] },
+      sauron: { name: 'Sauron', aliases: 'Mairon, Annatar, Necromancer', race: { fi: 'Maia', en: 'Maia' }, lifespan: { fi: 'Voima tuhottu TA 3019', en: 'Power broken TA 3019' }, emblem: 'eye', bio: { fi: 'Morgothin pääpalvelija ja Valtasormuksen takoja, joka hallitsi Mordoria.', en: 'Chief lieutenant of Morgoth, deceiver of Eregion, and forger of the One Ring.' }, events: ['ev_rings_forged', 'ev_one_ring', 'ev_numenor_fall', 'ev_last_alliance', 'ev_mount_doom'] },
+      feanor: { name: 'Fëanor', aliases: 'Curufinwë', race: { fi: 'Noldor-haltia', en: 'Noldor Elf' }, lifespan: { fi: 'YT 1169 – FA 1', en: 'YT 1169 – FA 1' }, emblem: 'star', bio: { fi: 'Noldorin nerokkain seppä, joka loi kolme Silmarilia ja vannoi kohtalokkaan valan.', en: 'Greatest craftsman of the Noldor, maker of the Silmarils and sworn to a grim Oath.' }, events: ['ev_silmarils'] },
+      beren: { name: 'Beren Erchamion', aliases: 'One-hand', race: { fi: 'Ihminen (Edain)', en: 'Man (Edain)' }, lifespan: { fi: 'FA 432 – 503', en: 'FA 432 – 503' }, emblem: 'tree', bio: { fi: 'Sankari, joka leikkasi Silmarilin Morgothin rautakruunusta Lúthienin avulla.', en: 'Mortal hero who cut a Silmaril from Morgoth\'s Iron Crown alongside Lúthien.' }, events: ['ev_beren_luthien'] },
+      luthien: { name: 'Lúthien Tinúviel', aliases: 'Nightingale', race: { fi: 'Haltia / Maia', en: 'Elf / Maia' }, lifespan: { fi: 'Valitsi kuolevaisuuden', en: 'Chose mortality' }, emblem: 'star', bio: { fi: 'Kaunein kaikista Ilúvatarin lapsista, joka lumosi laulullaan itse Morgothin.', en: 'Fairest of all Children of Ilúvatar, who sang Morgoth to sleep.' }, events: ['ev_beren_luthien'] },
+      earendil: { name: 'Eärendil', aliases: 'The Mariner', race: { fi: 'Puolihaltia', en: 'Half-elven' }, lifespan: { fi: 'Purjehtii taivaalla', en: 'Sails the skies' }, emblem: 'star', bio: { fi: 'Purjehti Valinoriin Silmaril otsallaan anomaan Valarin apua Vihan sotaan.', en: 'Sailed to Valinor bearing a Silmaril to plead for the Valar\'s aid.' }, events: ['ev_war_wrath'] },
+      elros: { name: 'Elros Tar-Minyatur', aliases: 'First King of Númenor', race: { fi: 'Puolihaltia (valitsi ihmiset)', en: 'Half-elven (Chose Men)' }, lifespan: { fi: 'FA 532 – SA 442 (500 v)', en: 'FA 532 – SA 442 (500 yrs)' }, emblem: 'tree', bio: { fi: 'Elrondin kaksoisveli ja Númenorin ensimmäinen kuningas, Aragornin esi-isä.', en: 'Twin brother of Elrond, first King of Númenor, and ancestor of Aragorn.' }, events: ['ev_numenor_rise'] },
+      elrond: { name: 'Elrond', aliases: 'Half-elven, Lord of Imladris', race: { fi: 'Puolihaltia (valitsi haltiat)', en: 'Half-elven (Chose Elves)' }, lifespan: { fi: 'FA 532 – Purjehti Länteen TA 3021', en: 'FA 532 – Sailed West TA 3021' }, emblem: 'star', bio: { fi: 'Rivendellin herra, Vilya-sormuksen kantaja ja Sormuksen saattueen koollekutsuja.', en: 'Lord of Rivendell, bearer of Vilya, and host of the Council of Elrond.' }, events: ['ev_last_alliance', 'ev_council_elrond', 'ev_grey_havens'] },
+      galadriel: { name: 'Galadriel', aliases: 'Artanis, Lady of Lórien', race: { fi: 'Noldor-haltia', en: 'Noldor Elf' }, lifespan: { fi: 'YT 1362 – Purjehti Länteen TA 3021', en: 'YT 1362 – Sailed West TA 3021' }, emblem: 'star', bio: { fi: 'Lothlórienin valtiatar ja Nenya-sormuksen kantaja, joka läpäisi Valtasormuksen koetuksen.', en: 'Lady of Lothlórien and bearer of Nenya who passed the test of the One Ring.' }, events: ['ev_rings_forged', 'ev_dol_guldur', 'ev_grey_havens'] },
+      celebrimbor: { name: 'Celebrimbor', aliases: 'Silver-fist', race: { fi: 'Noldor-haltia', en: 'Noldor Elf' }, lifespan: { fi: 'Kuoli SA 1697', en: 'Slain SA 1697' }, emblem: 'anvil', bio: { fi: 'Fëanorin pojanpoika ja Eregionin seppä, joka takoi Mahtisormukset ja kolme Haltiasormusta.', en: 'Grandson of Fëanor and Lord of Eregion who forged the Rings of Power.' }, events: ['ev_rings_forged'] },
+      elendil: { name: 'Elendil', aliases: 'The Tall', race: { fi: 'Númenorilainen', en: 'Númenórean' }, lifespan: { fi: 'SA 3119 – 3441', en: 'SA 3119 – 3441' }, emblem: 'tree', bio: { fi: 'Pelastui Númenorin tuhosta, perusti Arnorin ja Gondorin, kaatui Sauronia vastaan.', en: 'Escaped Númenor\'s fall, founded Arnor and Gondor, and fell fighting Sauron.' }, events: ['ev_numenor_fall', 'ev_last_alliance'] },
+      isildur: { name: 'Isildur', aliases: 'High King', race: { fi: 'Númenorilainen', en: 'Númenórean' }, lifespan: { fi: 'SA 3209 – TA 2', en: 'SA 3209 – TA 2' }, emblem: 'tree', bio: { fi: 'Leikkasi Valtasormuksen Sauronin kädestä, mutta kieltäytyi tuhoamasta sitä.', en: 'Cut the One Ring from Sauron\'s hand but refused to cast it into Mount Doom.' }, events: ['ev_last_alliance', 'ev_gladden_fields'] },
+      gandalf: { name: 'Gandalf', aliases: 'Olórin, Mithrandir, Grey & White', race: { fi: 'Maia (Istari)', en: 'Maia (Istari)' }, lifespan: { fi: 'Purjehti Länteen TA 3021', en: 'Sailed West TA 3021' }, emblem: 'star', bio: { fi: 'Valarin lähettämä velho, Narya-sormuksen kantaja ja Sormuksen sodan arkkitehti.', en: 'Wizard sent by the Valar, bearer of Narya, and architect of Sauron\'s defeat.' }, events: ['ev_istari_arrive', 'ev_hobbit_quest', 'ev_dol_guldur', 'ev_moria', 'ev_helms_deep', 'ev_pelennor', 'ev_grey_havens'] },
+      saruman: { name: 'Saruman', aliases: 'Curumo, White Wizard', race: { fi: 'Maia (Istari)', en: 'Maia (Istari)' }, lifespan: { fi: 'Kuoli TA 3019', en: 'Slain TA 3019' }, emblem: 'eye', bio: { fi: 'Valkoisen neuvoston johtaja, joka himoitsi Sormusta ja petti vapaat kansat.', en: 'Head of the White Council who coveted the Ring and betrayed Middle-earth.' }, events: ['ev_istari_arrive', 'ev_dol_guldur', 'ev_helms_deep', 'ev_isengard'] },
+      gollum: { name: 'Klonkku (Sméagol)', aliases: 'Gollum', race: { fi: 'Hobitti (Stoor)', en: 'Stoor Hobbit' }, lifespan: { fi: 'n. TA 2430 – 3019', en: 'c. TA 2430 – 3019' }, emblem: 'eye', bio: { fi: 'Valtasormuksen turmelema olento, jolla oli ratkaiseva rooli Sormuksen tuhossa.', en: 'Creature twisted by the One Ring for 500 years who played the final role at Mount Doom.' }, events: ['ev_gollum_ring', 'ev_riddles_dark', 'ev_mount_doom'] },
+      helm: { name: 'Helm Vasarakoura', aliases: 'Helm Hammerhand', race: { fi: 'Ihminen (Rohirrim)', en: 'Man (Rohirrim)' }, lifespan: { fi: 'TA 2691 – 2759', en: 'TA 2691 – 2759' }, emblem: 'horse', bio: { fi: 'Rohanin yhdeksäs kuningas, jonka mukaan Helmin syvänne nimettiin.', en: 'Ninth King of Rohan whose legendary stand gave Helm\'s Deep its name.' }, events: ['ev_war_rohirrim'] },
+      thorin: { name: 'Thorin Tammikilpi', aliases: 'King Under the Mountain', race: { fi: 'Kääpiö (Durinin heimo)', en: 'Dwarf (House of Durin)' }, lifespan: { fi: 'TA 2746 – 2941', en: 'TA 2746 – 2941' }, emblem: 'anvil', bio: { fi: 'Johti retkikunnan takaisin Ereborille ja kaatui Viiden armeijan taistelussa.', en: 'Led the quest to reclaim Erebor and died heroically at the Five Armies.' }, events: ['ev_hobbit_quest', 'ev_five_armies'] },
+      bilbo: { name: 'Bilbo Reppuli', aliases: 'Ring-finder', race: { fi: 'Hobitti', en: 'Hobbit' }, lifespan: { fi: 'TA 2890 – Purjehti Länteen TA 3021', en: 'TA 2890 – Sailed West TA 3021' }, emblem: 'leaf', bio: { fi: 'Löysi Valtasormuksen Sumuvuorilta, jätti sen Frodolle ja kirjoitti Punaisen kirjan.', en: 'Found the One Ring in the Misty Mountains, passed it to Frodo, and wrote the Red Book.' }, events: ['ev_hobbit_quest', 'ev_riddles_dark', 'ev_five_armies', 'ev_grey_havens'] },
+      frodo: { name: 'Frodo Reppuli', aliases: 'Ring-bearer', race: { fi: 'Hobitti', en: 'Hobbit' }, lifespan: { fi: 'TA 2968 – Purjehti Länteen TA 3021', en: 'TA 2968 – Sailed West TA 3021' }, emblem: 'leaf', bio: { fi: 'Kantoi Valtasormuksen Konnusta aina Tuomiovuoren rinteille pelastaen Keski-Maan.', en: 'Bore the One Ring from the Shire to Mount Doom, saving Middle-earth.' }, events: ['ev_council_elrond', 'ev_moria', 'ev_amon_hen', 'ev_mount_doom', 'ev_grey_havens'] },
+      sam: { name: 'Samvais Gamgi', aliases: 'Samwise the Brave', race: { fi: 'Hobitti', en: 'Hobbit' }, lifespan: { fi: 'TA 2980 – Purjehti Länteen FoA 61', en: 'TA 2980 – Sailed West FoA 61' }, emblem: 'leaf', bio: { fi: 'Frodon uskollinen ystävä ja lyhytaikainen Sormuksen kantaja, jota ilman matka olisi epäonnistunut.', en: 'Frodo\'s loyal companion and brief Ring-bearer without whom the quest would have failed.' }, events: ['ev_council_elrond', 'ev_mount_doom', 'ev_fourth_age'] },
+      aragorn: { name: 'Aragorn II Elessar', aliases: 'Strider, Estel, Telcontar', race: { fi: 'Dúnedain', en: 'Dúnedain' }, lifespan: { fi: 'TA 2931 – FoA 120 (210 v)', en: 'TA 2931 – FoA 120 (210 yrs)' }, emblem: 'tree', bio: { fi: 'Isildurin perillinen, joka yhdisti Gondorin ja Arnorin ja avioitui Arwenin kanssa.', en: 'Heir of Isildur who reunited Gondor and Arnor and wed Arwen Undómiel.' }, events: ['ev_council_elrond', 'ev_helms_deep', 'ev_pelennor', 'ev_black_gate', 'ev_fourth_age'] },
+      arwen: { name: 'Arwen Undómiel', aliases: 'Evenstar', race: { fi: 'Puolihaltia', en: 'Half-elven' }, lifespan: { fi: 'TA 241 – FoA 121', en: 'TA 241 – FoA 121' }, emblem: 'star', bio: { fi: 'Elrondin tytär, joka valitsi kuolevaisen elämän rakkaudesta Aragorniin.', en: 'Daughter of Elrond who chose a mortal life out of love for Aragorn.' }, events: ['ev_fourth_age'] },
+      legolas: { name: 'Legolas Viherlehti', aliases: 'Prince of Mirkwood', race: { fi: 'Metsähaltia', en: 'Silvan Elf' }, lifespan: { fi: 'Purjehti Länteen FoA 120', en: 'Sailed West FoA 120' }, emblem: 'leaf', bio: { fi: 'Saattueen taitava jousimies ja Gimlin ikuinen ystävä.', en: 'Master archer of the Fellowship and lifelong friend of Gimli.' }, events: ['ev_council_elrond', 'ev_helms_deep', 'ev_pelennor', 'ev_fourth_age'] },
+      gimli: { name: 'Gimli', aliases: 'Elf-friend', race: { fi: 'Kääpiö (Durinin heimo)', en: 'Dwarf (House of Durin)' }, lifespan: { fi: 'TA 2879 – Purjehti Länteen FoA 120', en: 'TA 2879 – Sailed West FoA 120' }, emblem: 'anvil', bio: { fi: 'Glóinin poika, joka paransi haltioiden ja kääpiöiden välit ja pääsi ainoana kääpiönä Valinoriin.', en: 'Son of Glóin who healed Elf-Dwarf enmity and became the only Dwarf to sail West.' }, events: ['ev_council_elrond', 'ev_helms_deep', 'ev_pelennor', 'ev_fourth_age'] },
+      theoden: { name: 'Kuningas Théoden', aliases: 'Ednew', race: { fi: 'Ihminen (Rohirrim)', en: 'Man (Rohirrim)' }, lifespan: { fi: 'TA 2948 – 3019', en: 'TA 2948 – 3019' }, emblem: 'horse', bio: { fi: 'Rohanin 17. kuningas, joka johti Rohirrimin legendaariseen hyökkäykseen Pelennorilla.', en: '17th King of Rohan who led the legendary charge at the Pelennor Fields.' }, events: ['ev_helms_deep', 'ev_pelennor'] },
+      eowyn: { name: 'Éowyn', aliases: 'White Lady of Rohan, Dernhelm', race: { fi: 'Ihminen (Rohirrim)', en: 'Man (Rohirrim)' }, lifespan: { fi: 'TA 2995 – FoA', en: 'TA 2995 – FoA' }, emblem: 'horse', bio: { fi: 'Rohanin kilpineito, joka surmasi Angmarin Noitakuninkaan Merrin avulla.', en: 'Shieldmaiden of Rohan who slew the Witch-king of Angmar with Merry\'s aid.' }, events: ['ev_pelennor', 'ev_fourth_age'] }
+    };
+
+    // =========================================================================
+    // 5. BLOODLINES (5 INTERACTIVE FAMILY TREES)
+    // =========================================================================
+    const BLOODLINES = [
+      {
+        id: 'kings',
+        title: { fi: 'Puolihaltiat & Kuninkaat', en: 'Half-elven & Kings' },
+        rows: [['beren', 'luthien'], ['earendil'], ['elros', 'elrond'], ['elendil', 'arwen'], ['isildur'], ['aragorn']],
+        links: [
+          { from: 'beren', to: 'luthien', type: 'union' },
+          { from: 'beren', to: 'earendil', type: 'descent' },
+          { from: 'luthien', to: 'earendil', type: 'descent' },
+          { from: 'earendil', to: 'elros', type: 'descent' },
+          { from: 'earendil', to: 'elrond', type: 'descent' },
+          { from: 'elros', to: 'elendil', type: 'descent' },
+          { from: 'elendil', to: 'isildur', type: 'descent' },
+          { from: 'isildur', to: 'aragorn', type: 'descent' },
+          { from: 'elrond', to: 'arwen', type: 'descent' },
+          { from: 'arwen', to: 'aragorn', type: 'union' }
+        ]
+      },
+      {
+        id: 'ringbearers',
+        title: { fi: 'Sormuksen kantajat', en: 'Ring-Bearers Chain' },
+        rows: [['sauron'], ['isildur'], ['gollum'], ['bilbo'], ['frodo', 'sam']],
+        links: [
+          { from: 'sauron', to: 'isildur', type: 'ring' },
+          { from: 'isildur', to: 'gollum', type: 'ring' },
+          { from: 'gollum', to: 'bilbo', type: 'ring' },
+          { from: 'bilbo', to: 'frodo', type: 'ring' },
+          { from: 'frodo', to: 'sam', type: 'ring' }
+        ]
+      },
+      {
+        id: 'ainur',
+        title: { fi: 'Ainur & Velhot (Istari)', en: 'Ainur & Wizards (Istari)' },
+        rows: [['eru'], ['morgoth', 'gandalf', 'saruman'], ['sauron']],
+        links: [
+          { from: 'eru', to: 'morgoth', type: 'descent' },
+          { from: 'eru', to: 'gandalf', type: 'descent' },
+          { from: 'eru', to: 'saruman', type: 'descent' },
+          { from: 'morgoth', to: 'sauron', type: 'descent' }
+        ]
+      },
+      {
+        id: 'elves',
+        title: { fi: 'Noldor & Haltiasormukset', en: 'Noldor & Elven Rings' },
+        rows: [['feanor', 'galadriel'], ['celebrimbor'], ['elrond', 'gandalf']],
+        links: [
+          { from: 'feanor', to: 'celebrimbor', type: 'descent' },
+          { from: 'celebrimbor', to: 'galadriel', type: 'ring' },
+          { from: 'celebrimbor', to: 'elrond', type: 'ring' },
+          { from: 'celebrimbor', to: 'gandalf', type: 'ring' }
+        ]
+      },
+      {
+        id: 'rohan_dwarves',
+        title: { fi: 'Rohan & Durinin heimo', en: 'Rohan & Durin\'s Folk' },
+        rows: [['helm', 'thorin'], ['theoden', 'gimli'], ['eowyn', 'legolas']],
+        links: [
+          { from: 'helm', to: 'theoden', type: 'descent' },
+          { from: 'theoden', to: 'eowyn', type: 'descent' },
+          { from: 'thorin', to: 'gimli', type: 'descent' },
+          { from: 'gimli', to: 'legolas', type: 'union' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 6. CHRONOLOGICAL CAUSE-EFFECT EVENTS
+    // =========================================================================
+    const EVENTS = [
+      { id: 'ev_ainulindale', age: 'BT', year: 'YT 0', locationId: 'valinor', title: { fi: 'Ainulindalë — Ardan luominen', en: 'Ainulindalë — Creation of Arda' }, summary: { fi: 'Eru Ilúvatar ja Ainur laulavat maailman olemassaoloon, mutta Melkor (Morgoth) kylvää riitasoinnun.', en: 'Eru Ilúvatar and the Ainur sing the world into being, while Melkor sows discord.' }, adaptNote: { fi: 'Kuvattu vain Silmarillionissa; ei virallisesti filmatisoitu.', en: 'Described only in The Silmarillion; never officially adapted to film.' }, causes: [], effects: ['ev_silmarils'], characters: ['eru', 'morgoth'], works: ['silmarillion'] },
+      { id: 'ev_silmarils', age: 'BT', year: 'YT 1450–1495', locationId: 'valinor', title: { fi: 'Silmarilien taonta & Valinorin puiden tuho', en: 'Forging of the Silmarils & Darkening of Valinor' }, summary: { fi: 'Fëanor vangitsee Kahden puun valon kolmeen Silmariliin. Morgoth tuhoaa puut ja varastaa jalokivet.', en: 'Fëanor captures the light of the Two Trees in three Silmarils; Morgoth destroys the Trees and steals them.' }, adaptNote: { fi: 'Mahtisormukset-sarjan prologi viittaa lyhyesti Valinorin puihin ja Morgothiin.', en: 'The Rings of Power prologue briefly depicts the Two Trees and Morgoth.' }, causes: ['ev_ainulindale'], effects: ['ev_beren_luthien', 'ev_war_wrath'], characters: ['feanor', 'morgoth', 'galadriel'], works: ['silmarillion', 'rop_series'] },
+      { id: 'ev_beren_luthien', age: 'FA', year: 'FA 466', locationId: 'beleriand', title: { fi: 'Berenin ja Lúthienin Silmarilin ryöstö', en: 'Quest of Beren & Lúthien' }, summary: { fi: 'Beren ja Lúthien murtautuvat Angbandiin ja vievät yhden Silmarilin Morgothin kruunusta. Heidän sukunsa yhdistää haltiat ja ihmiset.', en: 'Beren and Lúthien infiltrate Angband and cut a Silmaril from Morgoth\'s crown, uniting Elf and Man.' }, adaptNote: { fi: 'Aragorn laulaa tarinasta Sormuksen ritarit -elokuvan pidennetyssä versiossa.', en: 'Aragorn sings of Beren & Lúthien in the Extended Edition of Fellowship of the Ring.' }, causes: ['ev_silmarils'], effects: ['ev_war_wrath', 'ev_numenor_rise'], characters: ['beren', 'luthien', 'morgoth', 'sauron'], works: ['silmarillion', 'beren_luthien'] },
+      { id: 'ev_war_wrath', age: 'FA', year: 'FA 545–590', locationId: 'beleriand', title: { fi: 'Vihan sota & Beleriandin uppoaminen', en: 'War of Wrath & Sinking of Beleriand' }, summary: { fi: 'Eärendil hakee Valarin avun. Morgoth kukistetaan lopullisesti, mutta Beleriand vajoaa mereen ja Sauron pakenee itään.', en: 'Eärendil summons the Valar. Morgoth is cast into the Void, Beleriand sinks, and Sauron flees east.' }, adaptNote: { fi: 'Esitetty Silmarillionissa sekä tiivistettynä prologina Mahtisormukset-sarjassa.', en: 'Chronicle climax of The Silmarillion and summarized in The Rings of Power opening.' }, causes: ['ev_silmarils', 'ev_beren_luthien'], effects: ['ev_numenor_rise', 'ev_rings_forged'], characters: ['earendil', 'morgoth', 'sauron', 'elrond', 'elros'], works: ['silmarillion', 'rop_series', 'fall_gondolin'] },
+      { id: 'ev_numenor_rise', age: 'SA', year: 'SA 32', locationId: 'numenor', title: { fi: 'Númenorin perustaminen', en: 'Founding of Númenor' }, summary: { fi: 'Valar lahjoittavat Edainille Tähtisaaren palkkioksi Morgothin vastaisesta taistelusta. Elros nousee sen ensimmäiseksi kuninkaaksi.', en: 'The Valar gift the Star-Isle to the Edain; Elros becomes its first King.' }, adaptNote: { fi: 'Kirjoissa Númenor kukoistaa yli 3000 vuotta; TV-sarjassa aikajana on tiivistetty.', en: 'In books Númenor thrives for 3,000+ years; the TV series compresses the timeline.' }, causes: ['ev_beren_luthien', 'ev_war_wrath'], effects: ['ev_numenor_fall'], characters: ['elros', 'elendil'], works: ['silmarillion', 'fall_numenor', 'rop_series'] },
+      { id: 'ev_rings_forged', age: 'SA', year: 'SA 1500–1590', locationId: 'eregion', title: { fi: 'Mahtisormusten taonta Eregionissa', en: 'Forging of the Rings of Power' }, summary: { fi: 'Sauron saapuu Annatar-hahmossa opettamaan Celebrimboria. Taotaan 16 sormusta sekä salaa kolme Haltiasormusta.', en: 'Sauron as Annatar teaches Celebrimbor to forge the Rings; Celebrimbor secretly makes the Three.' }, adaptNote: { fi: 'Kirjoissa 3 Haltiasormusta taotaan viimeisenä ennen Valtasormusta; TV-sarjassa ne taotaan ensin.', en: 'In books the Three are forged last before the One; in the TV series they are forged first.' }, causes: ['ev_war_wrath'], effects: ['ev_one_ring'], characters: ['sauron', 'celebrimbor', 'galadriel', 'elrond'], works: ['silmarillion', 'fall_numenor', 'rop_series'] },
+      { id: 'ev_one_ring', age: 'SA', year: 'SA 1600', locationId: 'mount_doom', title: { fi: 'Valtasormuksen taonta Tuomiovuoressa', en: 'Forging of the One Ring' }, summary: { fi: 'Sauron takoo salaa Yhden Sormuksen hallitakseen muita. Haltiat aistivat petoksen ja piilottavat Kolme sormusta.', en: 'Sauron secretly forges the One Ring in Mount Doom to rule all others; the Elves perceive him.' }, adaptNote: { fi: 'Ikoninen prologikohtaus Peter Jacksonin Sormuksen ritarit -elokuvassa.', en: 'Iconic prologue sequence in Peter Jackson\'s The Fellowship of the Ring.' }, causes: ['ev_rings_forged'], effects: ['ev_numenor_fall', 'ev_last_alliance'], characters: ['sauron', 'celebrimbor'], works: ['silmarillion', 'fall_numenor', 'lotr_book', 'lotr_fotr'] },
+      { id: 'ev_numenor_fall', age: 'SA', year: 'SA 3319', locationId: 'numenor', title: { fi: 'Akallabêth — Númenorin tuho', en: 'Akallabêth — Fall of Númenor' }, summary: { fi: 'Sauron turmelee Ar-Pharazônin hyökkäämään Valinoriin. Eru upottaa Númenorin ja taivuttaa maailman palloksi. Elendil pakenee Keski-Maahan.', en: 'Sauron goads Ar-Pharazôn to invade Valinor. Eru drowns Númenor and bends the world round; Elendil escapes.' }, adaptNote: { fi: 'Kuvattu yksityiskohtaisesti Silmarillionissa; TV-sarjassa ennakoidaan Mirielin näyissä.', en: 'Detailed in The Silmarillion; foreshadowed in Queen Míriel\'s visions in Rings of Power.' }, causes: ['ev_numenor_rise', 'ev_one_ring'], effects: ['ev_last_alliance'], characters: ['eru', 'sauron', 'elendil', 'isildur'], works: ['silmarillion', 'fall_numenor', 'rop_series'] },
+      { id: 'ev_last_alliance', age: 'SA', year: 'SA 3434–3441', locationId: 'mount_doom', title: { fi: 'Viimeisen liiton sota', en: 'War of the Last Alliance' }, summary: { fi: 'Haltiat ja ihmiset kukistavat Sauronin. Elendil kaatuu, Isildur leikkaa Sormuksen mutta pitää sen itsellään.', en: 'Elves and Men overthrow Sauron. Elendil falls; Isildur cuts the Ring from Sauron\'s hand and keeps it.' }, adaptNote: { fi: 'Elokuvassa Elrond vie Isildurin Tuomiovuoren sisään; kirjassa Isildur kieltäytyy jo vuoren rinteellä.', en: 'In the film Elrond leads Isildur inside Mount Doom; in the book Isildur refuses on the slopes.' }, causes: ['ev_one_ring', 'ev_numenor_fall'], effects: ['ev_gladden_fields', 'ev_istari_arrive'], characters: ['sauron', 'elendil', 'isildur', 'elrond'], works: ['silmarillion', 'lotr_book', 'lotr_fotr'] },
+      { id: 'ev_gladden_fields', age: 'TA', year: 'TA 2', locationId: 'lothlorien', title: { fi: 'Kurjenmiekkakenttien väijytys', en: 'Disaster of the Gladden Fields' }, summary: { fi: 'Örkit väijyttävät Isildurin Anduinilla. Sormus luiskahtaa hänen sormestaan jokeen ja katoaa 2461 vuodeksi.', en: 'Orcs ambush Isildur by the Anduin. The Ring slips from his finger and is lost for 2,461 years.' }, adaptNote: { fi: 'Kuvattu tarkimmin Keskeneräisten tarujen kirjassa ja lyhyesti Sormuksen ritarit -prologissa.', en: 'Detailed in Unfinished Tales and shown briefly in the Fellowship film prologue.' }, causes: ['ev_last_alliance'], effects: ['ev_gollum_ring'], characters: ['isildur'], works: ['unfinished_tales', 'lotr_book', 'lotr_fotr'] },
+      { id: 'ev_istari_arrive', age: 'TA', year: 'TA 1000', locationId: 'grey_havens', title: { fi: 'Velhojen (Istari) saapuminen Keski-Maahan', en: 'Arrival of the Istari (Wizards)' }, summary: { fi: 'Valar lähettävät Gandalfin, Sarumanin ja muut velhot neuvomaan vapaita kansoja Sauronin paluun varalta.', en: 'The Valar send Gandalf, Saruman, and the other Wizards to guide the Free Peoples against Sauron.' }, adaptNote: { fi: 'Kirjoissa velhot saapuvat TA 1000 Harmaisiin satamiin; TV-sarja tuo velhon jo Toisella ajalla.', en: 'In books the Istari arrive at the Grey Havens in TA 1000; Rings of Power places a Wizard in the 2nd Age.' }, causes: ['ev_last_alliance'], effects: ['ev_dol_guldur', 'ev_hobbit_quest'], characters: ['gandalf', 'saruman'], works: ['silmarillion', 'unfinished_tales'] },
+      { id: 'ev_gollum_ring', age: 'TA', year: 'TA 2463', locationId: 'moria', title: { fi: 'Sméagol löytää Valtasormuksen', en: 'Sméagol Finds the One Ring' }, summary: { fi: 'Déagol löytää Sormuksen joesta, Sméagol surmaa hänet ja piiloutuu Sumuvuorten alle Klonkkuna.', en: 'Déagol finds the Ring in the river; Sméagol murders him and hides beneath the Misty Mountains as Gollum.' }, adaptNote: { fi: 'Toteutettu uskollisesti Kuninkaan paluu -elokuvan avauskohtauksessa.', en: 'Faithfully depicted in the opening scene of The Return of the King film.' }, causes: ['ev_gladden_fields'], effects: ['ev_riddles_dark'], characters: ['gollum'], works: ['lotr_book', 'lotr_rotk'] },
+      { id: 'ev_war_rohirrim', age: 'TA', year: 'TA 2758–2759', locationId: 'helms_deep', title: { fi: 'Rohirrimin sota & Pitkä talvi', en: 'War of the Rohirrim & Long Winter' }, summary: { fi: 'Helm Vasarakoura puolustaa kansaansa Ämyrilinnassa julman talven keskellä — paikka saa nimen Helmin syvänne.', en: 'Helm Hammerhand defends Rohan in the Hornburg during the Long Winter, giving Helm\'s Deep its name.' }, adaptNote: { fi: 'Perustuu TSH:n liitteeseen A; vuoden 2024 anime-elokuva nostaa Helmin tyttären Héran pääosaan.', en: 'Based on LOTR Appendix A; the 2024 anime film centers on Helm\'s daughter Héra.' }, causes: [], effects: ['ev_helms_deep'], characters: ['helm'], works: ['lotr_book', 'war_rohirrim'] },
+      { id: 'ev_hobbit_quest', age: 'TA', year: 'TA 2941', locationId: 'shire', title: { fi: 'Ereborin retki — Odottamaton matka', en: 'Quest of Erebor — An Unexpected Journey' }, summary: { fi: 'Gandalf värvää Bilbo Reppulin Thorin Tammikilven retkikuntaan valloittamaan Yksinäisen vuoren takaisin Smaugilta.', en: 'Gandalf recruits Bilbo Baggins to join Thorin Oakenshield\'s company to reclaim Erebor from Smaug.' }, adaptNote: { fi: 'Hobitti-elokuvat lisäävät Azogin ja syventävät Valkoisen neuvoston sivujuonta.', en: 'The Hobbit films expand the story with Azog and the White Council subplot.' }, causes: ['ev_istari_arrive'], effects: ['ev_riddles_dark', 'ev_five_armies'], characters: ['bilbo', 'gandalf', 'thorin'], works: ['hobbit_book', 'hobbit_films', 'bakshi_anim'] },
+      { id: 'ev_riddles_dark', age: 'TA', year: 'TA 2941', locationId: 'moria', title: { fi: 'Arvoituksia pimeässä — Bilbo saa Sormuksen', en: 'Riddles in the Dark — Bilbo Claims the Ring' }, summary: { fi: 'Bilbo löytää Klonkun pudottaman Sormuksen hiisiluolista ja säästää säälistä Klonkun hengen.', en: 'Bilbo finds Gollum\'s dropped Ring in the Goblin tunnels and spares Gollum out of pity.' }, adaptNote: { fi: 'Tolkien muokkasi tätä lukua Hobitin 2. painoksessa (1951) sopimaan Taru sormusten herrasta -teokseen.', en: 'Tolkien revised this chapter in 1951 to align with the darker nature of the Ring in LOTR.' }, causes: ['ev_gollum_ring', 'ev_hobbit_quest'], effects: ['ev_council_elrond'], characters: ['bilbo', 'gollum'], works: ['hobbit_book', 'hobbit_films', 'lotr_book'] },
+      { id: 'ev_dol_guldur', age: 'TA', year: 'TA 2941', locationId: 'dol_guldur', title: { fi: 'Valkoisen neuvoston isku Dol Gulduriin', en: 'Attack on Dol Guldur' }, summary: { fi: 'Gandalf, Galadriel, Elrond ja Saruman karkottavat Sauronin (Noidan) Synkmetsästä — mutta Sauron palaa suunnitelmansa mukaan Mordoriin.', en: 'The White Council drives the Necromancer (Sauron) from Dol Guldur, though he retreats to Mordor as planned.' }, adaptNote: { fi: 'Hobitti-kirjassa vain mainittu sivulauseessa; elokuvatrilogiassa näytetään suurena taisteluna.', en: 'Only briefly mentioned in The Hobbit novel; expanded into a major battle in the film trilogy.' }, causes: ['ev_istari_arrive'], effects: ['ev_council_elrond'], characters: ['gandalf', 'galadriel', 'saruman', 'sauron'], works: ['hobbit_films', 'lotr_book', 'unfinished_tales'] },
+      { id: 'ev_five_armies', age: 'TA', year: 'TA 2941', locationId: 'erebor', title: { fi: 'Smaugin tuho & Viiden armeijan taistelu', en: 'Death of Smaug & Battle of Five Armies' }, summary: { fi: 'Bard surmaa Smaugin, ja haltiat, kääpiöt sekä ihmiset liittoutuvat örkkejä vastaan. Thorin kaatuu ja pohjoinen turvataan.', en: 'Bard slays Smaug; Elves, Dwarves, and Men unite against Orcs. Thorin falls, securing the North.' }, adaptNote: { fi: 'Kirjassa Bilbo menettää tajuntansa taistelun alussa; elokuvassa taistelu kattaa kolmannen elokuvan.', en: 'In the book Bilbo is knocked unconscious early; the film expands it into the entire third movie.' }, causes: ['ev_hobbit_quest'], effects: ['ev_council_elrond'], characters: ['thorin', 'bilbo', 'gandalf'], works: ['hobbit_book', 'hobbit_films'] },
+      { id: 'ev_council_elrond', age: 'TA', year: 'TA 3018 (25.10.)', locationId: 'rivendell', title: { fi: 'Elrondin neuvonpito & Saattueen synty', en: 'Council of Elrond & The Fellowship' }, summary: { fi: 'Frodo tarjoutuu viemään Sormuksen Tuomiovuoreen. Yhdeksän saattuelaista valitaan edustamaan vapaita kansoja.', en: 'Frodo volunteers to carry the Ring to Mount Doom; Nine Walkers are chosen to represent the Free Peoples.' }, adaptNote: { fi: 'Kirjassa Bilbon lähdön ja Frodon matkan välillä kuluu 17 vuotta; elokuvassa aika on tiivistetty.', en: 'In the book 17 years pass between Bilbo\'s party and Frodo\'s departure; the film condenses this.' }, causes: ['ev_riddles_dark', 'ev_dol_guldur', 'ev_five_armies'], effects: ['ev_moria'], characters: ['frodo', 'sam', 'aragorn', 'gandalf', 'elrond', 'legolas', 'gimli'], works: ['lotr_book', 'lotr_fotr', 'hunt_gollum'] },
+      { id: 'ev_moria', age: 'TA', year: 'TA 3019 (15.1.)', locationId: 'moria', title: { fi: 'Morian kaivokset & Khazad-dûmin silta', en: 'Mines of Moria & Bridge of Khazad-dûm' }, summary: { fi: 'Saattue kohtaa Durinin turman (Balrogin). Gandalf uhraa itsensä sillalla pelastaakseen muut ja palaa myöhemmin Valkoisena.', en: 'The Fellowship faces Durin\'s Bane. Gandalf sacrifices himself on the bridge and later returns as Gandalf the White.' }, adaptNote: { fi: 'Yksi uskollisimmin ja vaikuttavimmin elokuvaan sovitetuista jaksoista.', en: 'One of the most faithful and iconic sequences adapted to screen.' }, causes: ['ev_council_elrond'], effects: ['ev_amon_hen'], characters: ['gandalf', 'frodo', 'aragorn', 'legolas', 'gimli'], works: ['lotr_book', 'lotr_fotr'] },
+      { id: 'ev_amon_hen', age: 'TA', year: 'TA 3019 (26.2.)', locationId: 'amon_hen', title: { fi: 'Saattueen hajoaminen Amon Henissä', en: 'Breaking of the Fellowship at Amon Hen' }, summary: { fi: 'Boromir kaatuu puolustaessaan Merriä ja Pippiniä. Frodo ja Sam jatkavat kaksin Mordoriin; Aragorn, Legolas ja Gimli jahtaavat örkkejä.', en: 'Boromir falls defending Merry and Pippin. Frodo and Sam head to Mordor; the Three Hunters pursue the Orcs.' }, adaptNote: { fi: 'Kirjassa Boromirin kuolema on Kahden tornin alussa; elokuvassa se päättää Sormuksen ritarit.', en: 'In the novels Boromir\'s death opens The Two Towers; the films place it at the climax of Fellowship.' }, causes: ['ev_moria'], effects: ['ev_helms_deep', 'ev_isengard', 'ev_mount_doom'], characters: ['frodo', 'sam', 'aragorn', 'legolas', 'gimli'], works: ['lotr_book', 'lotr_fotr', 'lotr_ttt'] },
+      { id: 'ev_helms_deep', age: 'TA', year: 'TA 3019 (3.–4.3.)', locationId: 'helms_deep', title: { fi: 'Helmin syvänteen taistelu', en: 'Battle of Helm\'s Deep' }, summary: { fi: 'Théoden, Aragorn, Legolas ja Gimli pitävät puolensa Sarumanin 10 000 uruk-haita vastaan kunnes Gandalf tuo apujoukot.', en: 'Théoden, Aragorn, Legolas, and Gimli hold against 10,000 Uruk-hai until Gandalf arrives at dawn.' }, adaptNote: { fi: 'Elokuvassa Lothlórienin haltiat saapuvat avuksi; kirjassa Rohan taistelee ilman haltiajousimiehiä.', en: 'The film adds Lothlórien Elves; in the book Rohan fights alongside the Huorns without Elven archers.' }, causes: ['ev_war_rohirrim', 'ev_amon_hen'], effects: ['ev_pelennor'], characters: ['theoden', 'aragorn', 'legolas', 'gimli', 'gandalf', 'saruman'], works: ['lotr_book', 'lotr_ttt'] },
+      { id: 'ev_isengard', age: 'TA', year: 'TA 3019 (2.–3.3.)', locationId: 'isengard', title: { fi: 'Enttien marssi Rautapihaan', en: 'March of the Ents on Isengard' }, summary: { fi: 'Merri ja Pippin herättävät Puuparran ja entit tuhoamaan Sarumanin sotakoneiston ja hukuttamaan Rautapihan.', en: 'Merry and Pippin rouse Treebeard and the Ents to shatter Saruman\'s industry and flood Isengard.' }, adaptNote: { fi: 'Kirjassa entit päättävät hyökätä jo käräjillä; elokuvassa Pippin johdattaa Puuparran näkemään hakatun metsän.', en: 'In the book the Entmoot decides to march; in the film Pippin tricks Treebeard into seeing the felled trees.' }, causes: ['ev_amon_hen'], effects: ['ev_pelennor'], characters: ['saruman', 'gandalf'], works: ['lotr_book', 'lotr_ttt'] },
+      { id: 'ev_pelennor', age: 'TA', year: 'TA 3019 (15.3.)', locationId: 'minas_tirith', title: { fi: 'Pelennorin kenttien taistelu', en: 'Battle of the Pelennor Fields' }, summary: { fi: 'Sormuksen sodan suurin taistelu. Théoden kaatuu, Éowyn ja Merri surmaavat Noitakuninkaan ja Aragorn tuo avun etelästä.', en: 'Greatest battle of the War of the Ring. Théoden falls, Éowyn and Merry slay the Witch-king, and Aragorn turns the tide.' }, adaptNote: { fi: 'Elokuvassa Kuolleiden armeija puhdistaa kentän; kirjassa Aragorn tuo etelä-Gondorin eläviä sotureita.', en: 'In the film the Army of the Dead clears the field; in the book Aragorn brings living Gondorian reinforcements.' }, causes: ['ev_helms_deep', 'ev_isengard'], effects: ['ev_black_gate'], characters: ['theoden', 'eowyn', 'aragorn', 'gandalf', 'legolas', 'gimli'], works: ['lotr_book', 'lotr_rotk'] },
+      { id: 'ev_black_gate', age: 'TA', year: 'TA 3019 (25.3.)', locationId: 'black_gate', title: { fi: 'Mustan portin taistelu', en: 'Battle of the Morannon (Black Gate)' }, summary: { fi: 'Aragorn johtaa 6 000 soturia Mordorin portille harhauttaakseen Sauronin silmän, jotta Frodo ja Sam ehtivät Tuomiovuorelle.', en: 'Aragorn leads a desperate diversion at the Black Gate to empty Mordor so Frodo and Sam can reach Mount Doom.' }, adaptNote: { fi: 'Sauronin Suu -kohtaus on mukana kirjassa ja elokuvan pidennetyssä versiossa.', en: 'The Mouth of Sauron scene appears in the novel and the Extended Edition film.' }, causes: ['ev_pelennor'], effects: ['ev_mount_doom'], characters: ['aragorn', 'gandalf', 'legolas', 'gimli'], works: ['lotr_book', 'lotr_rotk'] },
+      { id: 'ev_mount_doom', age: 'TA', year: 'TA 3019 (25.3.)', locationId: 'mount_doom', title: { fi: 'Valtasormuksen tuho & Sauronin kukistuminen', en: 'Destruction of the One Ring' }, summary: { fi: 'Frodo murtuu Sormuksen taakan alla, mutta Klonkku puree sen irti ja syöksyy laavaan — täyttäen Bilbon ja Frodon säälin merkityksen.', en: 'Frodo claims the Ring at the precipice, but Gollum bites it off and falls into the fire, unmaking Sauron forever.' }, adaptNote: { fi: 'Sekä kirjassa että elokuvassa sääli Klonkkua kohtaan ratkaisee koko Keski-Maan kohtalon.', en: 'In both book and film, Bilbo and Frodo\'s pity for Gollum ultimately saves Middle-earth.' }, causes: ['ev_one_ring', 'ev_amon_hen', 'ev_black_gate'], effects: ['ev_grey_havens', 'ev_fourth_age'], characters: ['frodo', 'sam', 'gollum', 'sauron'], works: ['lotr_book', 'lotr_rotk'] },
+      { id: 'ev_grey_havens', age: 'TA', year: 'TA 3021 (29.9.)', locationId: 'grey_havens', title: { fi: 'Purjehdus Länteen — Kolmannen ajan loppu', en: 'Sailing into the West — End of the Third Age' }, summary: { fi: 'Frodo, Bilbo, Gandalf, Elrond ja Galadriel purjehtivat Harmaista satamista Valinoriin. Kolmen sormuksen aika päättyy.', en: 'Frodo, Bilbo, Gandalf, Elrond, and Galadriel sail from the Grey Havens to Valinor, ending the Third Age.' }, adaptNote: { fi: 'Kirjassa tätä edeltää Konnun puhdistus (Scouring of the Shire), joka jätettiin pois elokuvasta.', en: 'In the book this follows the Scouring of the Shire, which was omitted from the films.' }, causes: ['ev_mount_doom'], effects: ['ev_fourth_age'], characters: ['frodo', 'bilbo', 'gandalf', 'elrond', 'galadriel', 'sam'], works: ['lotr_book', 'lotr_rotk'] },
+      { id: 'ev_fourth_age', age: 'FoA', year: 'FoA 1 – 120+', locationId: 'minas_tirith', title: { fi: 'Neljäs aika — Kuningas Elessarin valtakunta', en: 'Fourth Age — Reign of King Elessar' }, summary: { fi: 'Aragorn ja Arwen hallitsevat rauhassa 120 vuotta. Sam toimii Konnun pormestarina, ja Legolas vie Gimlin mukanaan Valinoriin.', en: 'Aragorn and Arwen reign in peace for 120 years. Sam serves as Mayor of the Shire, and Legolas sails West with Gimli.' }, adaptNote: { fi: 'Kuvattu Taru sormusten herrasta -teoksen liitteissä A ja B.', en: 'Chronicled in Appendices A and B of The Lord of the Rings.' }, causes: ['ev_mount_doom', 'ev_grey_havens'], effects: [], characters: ['aragorn', 'arwen', 'sam', 'legolas', 'gimli', 'eowyn'], works: ['lotr_book'] }
+    ];
+
+    // =========================================================================
+    // 7. 20 RINGS OF POWER, ARTIFACTS & LORE QUIZ DATA
+    // =========================================================================
+    const RINGS_DATA = [
+      { count: '1', color: 'border-amber-400', name: { fi: 'Yksi Sormus (Valtasormus)', en: 'The One Ring (Ruling Ring)' }, forger: { fi: 'Sauron (Tuomiovuori, SA 1600)', en: 'Sauron (Mount Doom, SA 1600)' }, bearers: { fi: 'Sauron → Isildur → Déagol → Sméagol → Bilbo → Frodo → Sam', en: 'Sauron → Isildur → Déagol → Sméagol → Bilbo → Frodo → Sam' }, powers: { fi: 'Hallitsee kaikkia muita Mahtisormuksia, pidentää elämää ja tekee kuolevaiset näkymättömiksi.', en: 'Dominates all other Rings, extends mortal life unnaturally, grants invisibility.' }, fate: { fi: 'Tuhoutui Tuomiovuoren tulessa TA 3019.', en: 'Unmade in the fires of Mount Doom in TA 3019.' } },
+      { count: '3', color: 'border-sky-400', name: { fi: 'Kolme Haltiasormusta (Narya, Nenya, Vilya)', en: 'Three Elven Rings (Narya, Nenya, Vilya)' }, forger: { fi: 'Celebrimbor yksin (ilman Sauronin kosketusta)', en: 'Celebrimbor alone (untouched by Sauron)' }, bearers: { fi: 'Círdan/Gandalf (Narya), Galadriel (Nenya), Gil-galad/Elrond (Vilya)', en: 'Círdan/Gandalf (Narya), Galadriel (Nenya), Gil-galad/Elrond (Vilya)' }, powers: { fi: 'Säilyttäminen, parantaminen, ajan hidastaminen ja rohkeuden sytyttäminen.', en: 'Preservation, healing, slowing decay, and kindling courage.' }, fate: { fi: 'Voima haihtui TA 3019; vietiin Valinoriin TA 3021.', en: 'Lost their power in TA 3019; borne over the Sea in TA 3021.' } },
+      { count: '7', color: 'border-orange-500', name: { fi: 'Seitsemän Kääpiösormusta', en: 'Seven Rings of the Dwarves' }, forger: { fi: 'Celebrimbor & Sauron (Eregion)', en: 'Celebrimbor & Sauron (Eregion)' }, bearers: { fi: 'Seitsemän kääpiökuningasta (mm. Durin III, Thrór, Thráin II)', en: 'Seven Dwarf-lords (incl. Durin III, Thrór, Thráin II)' }, powers: { fi: 'Kasvattivat kullan himoa ja aarteita; eivät kyenneet muuttamaan kääpiöitä haamuiksi.', en: 'Multiplied gold hoards and greed; failed to turn Dwarves into wraiths.' }, fate: { fi: '4 lohikäärmeiden sulattamia, 3 Sauronin takaisin ottamia (viimeinen Thráinilta).', en: '4 consumed by dragons, 3 reclaimed by Sauron (last taken from Thráin).' } },
+      { count: '9', color: 'border-rose-500', name: { fi: 'Yhdeksän Ihmisten Sormusta', en: 'Nine Rings of Mortal Men' }, forger: { fi: 'Celebrimbor & Sauron (Eregion)', en: 'Celebrimbor & Sauron (Eregion)' }, bearers: { fi: 'Yhdeksän ihmiskuningasta — Angmarin Noitakuningas & Nazgûlit', en: 'Nine Mortal Kings — Witch-king of Angmar & the Nazgûl' }, powers: { fi: 'Toivat valtaa ja taikuutta, mutta orjuuttivat kantajansa ikuisiksi sormusaaveiksi.', en: 'Granted great power and sorcery, enslaving bearers as undead Ringwraiths.' }, fate: { fi: 'Sauron piti ne hallussaan; tuhoutuivat Barad-dûrin mukana TA 3019.', en: 'Held by Sauron; perished with Barad-dûr in TA 3019.' } }
+    ];
+
+    const ARTIFACTS_DATA = [
+      { name: { fi: 'Kolme Silmarilia', en: 'The Three Silmarils' }, owner: 'Fëanor / Eärendil', eventId: 'ev_silmarils', desc: { fi: 'Fëanorin luomat jalokivet, jotka sisälsivät Valinorin puiden pyhän valon.', en: 'Fëanor\'s jewels holding the unmarred light of the Two Trees of Valinor.' } },
+      { name: { fi: 'Narsil / Andúril', en: 'Narsil / Andúril' }, owner: 'Elendil → Aragorn', eventId: 'ev_last_alliance', desc: { fi: 'Miekka, joka leikkasi Sormuksen Sauronilta ja taottiin uudelleen Lännen liekiksi.', en: 'Sword that cut the Ring from Sauron, reforged as the Flame of the West.' } },
+      { name: { fi: 'Piikki (Sting)', en: 'Sting' }, owner: 'Bilbo → Frodo → Sam', eventId: 'ev_hobbit_quest', desc: { fi: 'Gondolinissa taottu haltiatikari, joka hohtaa sinisenä örkkien lähestyessä.', en: 'Gondolin-forged Elven blade that glows blue whenever Orcs are near.' } },
+      { name: { fi: 'Galadrielin pullo', en: 'Phial of Galadriel' }, owner: 'Galadriel → Frodo', eventId: 'ev_mount_doom', desc: { fi: 'Sisälsi Eärendilin tähden (Silmarilin) valoa — karkotti Lukitarin pimeydessä.', en: 'Held the light of Eärendil\'s Star (a Silmaril), driving back Shelob.' } },
+      { name: { fi: 'Arkkikivi (Arkenstone)', en: 'The Arkenstone' }, owner: 'Thorin / Erebor', eventId: 'ev_five_armies', desc: { fi: 'Vuoren sydän, kääpiökuninkaiden perintökalleus Yksinäisen vuoren syvyyksistä.', en: 'The Heart of the Mountain, royal heirloom of the Kings Under the Mountain.' } },
+      { name: { fi: 'Palantírit (Näkykivet)', en: 'The Palantíri' }, owner: 'Fëanor → Gondor / Orthanc', eventId: 'ev_isengard', desc: { fi: 'Seitsemän kaukokatsekiveä, joiden avulla Sauron ansoitti Sarumanin ja Denethorin.', en: 'Seven seeing-stones used by Sauron to ensnare Saruman and Denethor.' } },
+      { name: { fi: 'Mithril-paita', en: 'Mithril Coat' }, owner: 'Thorin → Bilbo → Frodo', eventId: 'ev_moria', desc: { fi: 'Moriassa kaivetusta aito-hopeasta taottu haarniska, joka pelasti Frodon hengen.', en: 'True-silver mail from Moria worth more than the Shire; saved Frodo\'s life.' } },
+      { name: { fi: 'Gondorin Valkoinen puu', en: 'White Tree of Gondor' }, owner: 'Númenor → Minas Tirith', eventId: 'ev_fourth_age', desc: { fi: 'Telperionin jälkeläinen ja kuninkaiden sukulinjan elävä tunnus.', en: 'Descendant of Telperion and living emblem of the royal line of Gondor.' } }
+    ];
+
+    const QUIZ_DATA = [
+      { diff: '★☆☆', q: { fi: 'Kuka takoi kolme Haltiasormusta (Narya, Nenya, Vilya)?', en: 'Who forged the Three Elven Rings (Narya, Nenya, Vilya)?' }, opts: { fi: ['Sauron', 'Celebrimbor', 'Fëanor', 'Elrond'], en: ['Sauron', 'Celebrimbor', 'Fëanor', 'Elrond'] }, ans: 1, exp: { fi: 'Fëanorin pojanpoika Celebrimbor takoi Kolme sormusta salaa ilman Sauronin kosketusta.', en: 'Celebrimbor, grandson of Fëanor, forged the Three secretly without Sauron\'s touch.' } },
+      { diff: '★☆☆', q: { fi: 'Mikä oli Klonkun alkuperäinen hobittinimi?', en: 'What was Gollum\'s original Hobbit name?' }, opts: { fi: ['Déagol', 'Sméagol', 'Bandobras', 'Fredegar'], en: ['Déagol', 'Sméagol', 'Bandobras', 'Fredegar'] }, ans: 1, exp: { fi: 'Sméagol surmasi serkkunsa Déagolin saadakseen Valtasormuksen syntymäpäivälahjakseen.', en: 'Sméagol murdered his cousin Déagol to claim the One Ring as his birthday present.' } },
+      { diff: '★☆☆', q: { fi: 'Minkä nimiseksi Narsil taottiin uudelleen Aragornille?', en: 'What was Narsil renamed when reforged for Aragorn?' }, opts: { fi: ['Glamdring', 'Orcrist', 'Andúril', 'Gurthang'], en: ['Glamdring', 'Orcrist', 'Andúril', 'Gurthang'] }, ans: 2, exp: { fi: 'Andúril tarkoittaa Lännen liekkiä.', en: 'Andúril means Flame of the West.' } },
+      { diff: '★★☆', q: { fi: 'Kuka oli Elrondin kaksoisveli ja Númenorin ensimmäinen kuningas?', en: 'Who was Elrond\'s twin brother and the first King of Númenor?' }, opts: { fi: ['Elendil', 'Elros', 'Eärendil', 'Gil-galad'], en: ['Elendil', 'Elros', 'Eärendil', 'Gil-galad'] }, ans: 1, exp: { fi: 'Elros valitsi kuolevaisten kohtalon ja eli 500-vuotiaaksi Númenorin kuninkaana.', en: 'Elros chose mortality and ruled Númenor, living to age 500.' } },
+      { diff: '★★☆', q: { fi: 'Minkä Haltiasormuksen kantaja Gandalf oli?', en: 'Which Elven Ring did Gandalf secretly bear?' }, opts: { fi: ['Vilya (Ilma)', 'Nenya (Vesi)', 'Narya (Tuli)', 'Ei minkään'], en: ['Vilya (Air)', 'Nenya (Water)', 'Narya (Fire)', 'None'] }, ans: 2, exp: { fi: 'Círdan Laivanrakentaja luovutti Tulisormus Naryan Gandalfille tämän saapuessa Keski-Maahan.', en: 'Círdan the Shipwright gifted Narya, the Ring of Fire, to Gandalf upon his arrival.' } },
+      { diff: '★★☆', q: { fi: 'Kuka loi kolme Silmarilia?', en: 'Who crafted the three Silmarils?' }, opts: { fi: ['Aulë', 'Fëanor', 'Celebrimbor', 'Thingol'], en: ['Aulë', 'Fëanor', 'Celebrimbor', 'Thingol'] }, ans: 1, exp: { fi: 'Fëanor vangitsi Valinorin kahden puun valon kolmeen jalokiveen.', en: 'Fëanor captured the light of the Two Trees of Valinor inside three jewels.' } },
+      { diff: '★★☆', q: { fi: 'Mikä on Gandalfin alkuperäinen Maia-nimi Valinorissa?', en: 'What was Gandalf\'s original Maia name in Valinor?' }, opts: { fi: ['Curumo', 'Olórin', 'Aiwendil', 'Mairon'], en: ['Curumo', 'Olórin', 'Aiwendil', 'Mairon'] }, ans: 1, exp: { fi: 'Olórin oli viisain maiarista; Curumo oli Saruman ja Mairon oli Sauron.', en: 'Olórin was the wisest of the Maiar; Curumo was Saruman and Mairon was Sauron.' } },
+      { diff: '★★☆', q: { fi: 'Kenestä Helmin syvänne sai nimensä?', en: 'Who was Helm\'s Deep named after?' }, opts: { fi: ['Kuningas Eorl', 'Helm Vasarakoura', 'Kuningas Théoden', 'Éomer'], en: ['King Eorl', 'Helm Hammerhand', 'King Théoden', 'Éomer'] }, ans: 1, exp: { fi: 'Rohanin 9. kuningas Helm Vasarakoura puolusti laaksoa Pitkän talven aikana TA 2758.', en: 'Helm Hammerhand, 9th King of Rohan, defended the valley during the Long Winter of TA 2758.' } },
+      { diff: '★★★', q: { fi: 'Kuinka monta vuotta kirjassa kuluu Bilbon 111-vuotisjuhlista Frodon lähtöön Konnusta?', en: 'In the book, how many years pass between Bilbo\'s 111th birthday and Frodo leaving the Shire?' }, opts: { fi: ['1 vuosi', '7 vuotta', '17 vuotta', '33 vuotta'], en: ['1 year', '7 years', '17 years', '33 years'] }, ans: 2, exp: { fi: 'Bilbo lähti TA 3001 ja Frodo aloitti matkansa TA 3018 (17 vuotta myöhemmin).', en: 'Bilbo departed in TA 3001 and Frodo set out in TA 3018 (17 years later).' } },
+      { diff: '★★★', q: { fi: 'Kuka oli ainoa kääpiö, jonka sallittiin purjehtia Valinoriin?', en: 'Who was the only Dwarf ever permitted to sail to Valinor?' }, opts: { fi: ['Thorin Tammikilpi', 'Balin', 'Gimli', 'Dáin Rautajalka'], en: ['Thorin Oakenshield', 'Balin', 'Gimli', 'Dáin Ironfoot'] }, ans: 2, exp: { fi: 'Gimli purjehti Neljännellä ajalla (FoA 120) ystävänsä Legolasin kanssa Galadrielin puoltolauseen ansiosta.', en: 'Gimli sailed in FoA 120 with his friend Legolas, granted grace through Galadriel\'s intercession.' } },
+      { diff: '★★★', q: { fi: 'Mikä tähti loistaa Galadrielin pullossa, jonka hän antoi Frodolle?', en: 'Whose starlight is captured in the Phial of Galadriel?' }, opts: { fi: ['Vardan tähti', 'Eärendilin tähti (Silmaril)', 'Elendilin tähti', 'Númenorin tähti'], en: ['Star of Varda', 'Eärendil\'s Star (a Silmaril)', 'Star of Elendil', 'Star of Númenor'] }, ans: 1, exp: { fi: 'Eärendil purjehtii taivaalla Silmaril otsallaan — sen valo heijastui Galadrielin lähteestä.', en: 'Eärendil sails the heavens with a Silmaril on his brow, whose light shone in Galadriel\'s fountain.' } },
+      { diff: '★★★', q: { fi: 'Minä vuonna Valtasormus tuhoutui Tuomiovuoressa?', en: 'In what year was the One Ring destroyed in Mount Doom?' }, opts: { fi: ['TA 2941', 'TA 3001', 'TA 3019', 'TA 3021'], en: ['TA 2941', 'TA 3001', 'TA 3019', 'TA 3021'] }, ans: 2, exp: { fi: 'Valtasormus tuhoutui 25. maaliskuuta Kolmannen ajan vuonna 3019.', en: 'The One Ring was unmade on March 25, TA 3019.' } }
+    ];
+
+    // =========================================================================
+    // 8. STATE & PERSISTENT STORAGE
+    // =========================================================================
+    const STORAGE_KEYS = {
+      lang: 'me_chronicle_lang_v3',
+      works: 'me_chronicle_works_v3',
+      quizBest: 'me_chronicle_quiz_best_v3'
+    };
+
+    function safeLoadJSON(key, fallback) {
+      try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
+    }
+
+    const state = {
+      lang: (function () { try { return localStorage.getItem(STORAGE_KEYS.lang) === 'en' ? 'en' : 'fi'; } catch (e) { return 'fi'; } })(),
+      view: 'causal',
+      ageFilter: 'all',
+      workFilter: '',
+      timelineMode: 'dag',
+      genSubView: 'trees',
+      activeBloodline: 'kings',
+      selectedLocationId: 'rivendell',
+      routes: { hobbit: false, fellowship: true, mordor: true, hunters: false, west: false },
+      mapZoom: 1, mapPanX: 0, mapPanY: 0,
+      tourTimer: null, tourStep: 0,
+      worksSubView: 'guide',
+      worksOrder: 'chrono',
+      completedWorks: safeLoadJSON(STORAGE_KEYS.works, []),
+      quizIdx: 0, quizScore: 0, quizAnswered: false, quizFinished: false,
+      quizHighScore: Number((function () { try { return localStorage.getItem(STORAGE_KEYS.quizBest) || 0; } catch (e) { return 0; } })()),
+      posterTheme: 'obsidian',
+      openEventId: null,
+      openCharId: null,
+      audioPlaying: false, audioCtx: null, audioGain: null
+    };
+
+    function t(key) { return (UI_TEXT[state.lang] && UI_TEXT[state.lang][key]) || key; }
+
+    // =========================================================================
+    // 9. LANGUAGE, NAVIGATION, HASH ROUTING & FILTER HELPERS
+    // =========================================================================
+    function setLanguage(lang) {
+      state.lang = lang === 'en' ? 'en' : 'fi';
+      document.documentElement.lang = state.lang;
+      try { localStorage.setItem(STORAGE_KEYS.lang, state.lang); } catch (e) {}
+
+      document.getElementById('btn-lang-fi').className = state.lang === 'fi'
+        ? 'px-3 py-1 text-xs font-bold rounded-md transition-all bg-gold text-obsidian shadow'
+        : 'px-3 py-1 text-xs font-bold rounded-md transition-all text-parchmentMuted hover:text-parchment';
+      document.getElementById('btn-lang-en').className = state.lang === 'en'
+        ? 'px-3 py-1 text-xs font-bold rounded-md transition-all bg-gold text-obsidian shadow'
+        : 'px-3 py-1 text-xs font-bold rounded-md transition-all text-parchmentMuted hover:text-parchment';
+
+      document.getElementById('app-title').textContent = t('appTitle');
+      document.getElementById('app-subtitle').textContent = t('appSubtitle');
+      const si = document.getElementById('search-input');
+      if (si) si.placeholder = t('searchPlaceholder');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (UI_TEXT[state.lang][k]) el.textContent = UI_TEXT[state.lang][k];
+      });
+
+      populateWorkFilterSelect();
+      renderCausalTree();
+      renderGenealogy();
+      renderCharacterEncyclopedia();
+      renderMapPins();
+      renderLocationPanel(state.selectedLocationId);
+      renderRingsAndArtifacts();
+      renderWorks();
+      renderQuiz();
+      if (state.view === 'posters') renderPostersGallery();
+      if (state.openEventId) openEventDrawer(state.openEventId);
+      if (state.openCharId) openCharModal(state.openCharId);
+    }
+
+    function populateWorkFilterSelect() {
+      const sel = document.getElementById('work-filter-select');
+      if (!sel) return;
+      const cur = state.workFilter;
+      sel.innerHTML = `<option value="">${t('allWorksOpt')}</option>` + WORKS.map(w => `<option value="${w.id}">${w.title[state.lang]}</option>`).join('');
+      sel.value = cur;
+    }
+
+    function switchView(viewName, skipHash) {
+      const valid = ['causal', 'genealogy', 'map', 'rings', 'works', 'posters'];
+      if (!valid.includes(viewName)) viewName = 'causal';
+      state.view = viewName;
+      valid.forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+        const tab = document.getElementById(`tab-${v}`);
+        if (tab) {
+          tab.className = v === viewName
+            ? 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all border border-gold bg-gold/15 text-goldGlow flex items-center gap-1.5'
+            : 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all border border-gold/25 bg-slateDark/80 text-parchmentMuted hover:text-parchment hover:border-gold/60 flex items-center gap-1.5';
+        }
+      });
+      if (viewName === 'causal') requestAnimationFrame(drawCausalSVG);
+      if (viewName === 'genealogy') requestAnimationFrame(drawGenealogySVG);
+      if (viewName === 'posters') renderPostersGallery();
+      if (!skipHash) syncHashFromState();
+    }
+
+    function syncHashFromState() {
+      const hashMap = { causal: 'timeline', genealogy: 'trees', map: 'map', rings: 'rings', works: 'works', posters: 'posters' };
+      let h = `#${hashMap[state.view] || 'timeline'}`;
+      if (state.view === 'causal' && state.openEventId) h += `/${state.openEventId}`;
+      if (window.location.hash !== h) {
+        try { history.replaceState(null, '', h); } catch (e) {}
+      }
+    }
+
+    function applyHashRoute() {
+      const raw = (window.location.hash || '').replace(/^#/, '');
+      if (!raw) return;
+      const [section, subId] = raw.split('/');
+      const revMap = { timeline: 'causal', causal: 'causal', trees: 'genealogy', genealogy: 'genealogy', map: 'map', rings: 'rings', works: 'works', posters: 'posters' };
+      const targetView = revMap[section] || 'causal';
+      switchView(targetView, true);
+      if (targetView === 'causal' && subId && EVENTS.some(e => e.id === subId)) {
+        openEventDrawer(subId);
+      }
+    }
+
+    function copyShareableLink() {
+      const url = window.location.href;
+      const lbl = document.getElementById('copy-link-label');
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (lbl) {
+        lbl.textContent = t('copyLinkDone');
+        setTimeout(() => { lbl.textContent = t('copyLinkBtn'); }, 2200);
+      }
+    }
+
+    function setAgeFilter(age) {
+      state.ageFilter = age;
+      document.querySelectorAll('.age-pill').forEach(btn => {
+        const active = btn.getAttribute('data-age') === age;
+        btn.className = active
+          ? 'age-pill px-2.5 py-1.5 rounded-md text-xs font-medium border border-gold bg-gold/20 text-goldGlow'
+          : 'age-pill px-2.5 py-1.5 rounded-md text-xs font-medium border border-gold/25 bg-obsidian/70 text-parchmentMuted hover:text-parchment';
+      });
+      renderCausalTree();
+    }
+
+    function setTimelineMode(mode) {
+      state.timelineMode = mode;
+      document.getElementById('btn-mode-dag').className = mode === 'dag' ? 'px-2.5 py-1 text-xs font-semibold rounded bg-gold text-obsidian' : 'px-2.5 py-1 text-xs font-semibold rounded text-parchmentMuted hover:text-parchment';
+      document.getElementById('btn-mode-list').className = mode === 'list' ? 'px-2.5 py-1 text-xs font-semibold rounded bg-gold text-obsidian' : 'px-2.5 py-1 text-xs font-semibold rounded text-parchmentMuted hover:text-parchment';
+      renderCausalTree();
+    }
+
+    function setWorkFilterFromSelect(workId) { state.workFilter = workId; renderCausalTree(); }
+    function filterByWork(workId) {
+      state.workFilter = workId;
+      const sel = document.getElementById('work-filter-select');
+      if (sel) sel.value = workId;
+      switchView('causal');
+      renderCausalTree();
+    }
+
+    function getWorkBadgeHTML(workId, compact) {
+      const w = WORKS.find(x => x.id === workId);
+      if (!w) return '';
+      const cls = w.type === 'book' ? 'bg-amber-950/60 border-amber-500/45 text-amber-200'
+        : w.type === 'series' ? 'bg-purple-950/60 border-purple-400/45 text-purple-200'
+        : 'bg-sky-950/60 border-sky-400/45 text-sky-200';
+      const icon = w.type === 'book' ? '📖' : w.type === 'series' ? '📺' : '🎬';
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-medium ${cls}">${icon} ${compact ? w.title[state.lang].split('(')[0].trim() : w.title[state.lang]}</span>`;
+    }
+
+    // =========================================================================
+    // 10. TAB 1: CAUSAL TREE (DAG) & COMPACT LIST
+    // =========================================================================
+    function renderCausalTree() {
+      const container = document.getElementById('causal-nodes-container');
+      const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+      const filtered = EVENTS.filter(ev => {
+        if (state.ageFilter !== 'all' && ev.age !== state.ageFilter) return false;
+        if (state.workFilter && !ev.works.includes(state.workFilter)) return false;
+        if (q) {
+          const hay = [ev.title.fi, ev.title.en, ev.summary.fi, ev.summary.en, ev.year, ...ev.characters.map(c => CHARACTERS[c]?.name || '')].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="lore-card rounded-xl p-10 text-center text-parchmentMuted">${t('noResults')}</div>`;
+        document.getElementById('causal-svg').innerHTML = '';
+        return;
+      }
+
+      if (state.timelineMode === 'list') {
+        document.getElementById('causal-svg').innerHTML = '';
+        container.innerHTML = `<div class="space-y-2.5">` + filtered.map(ev => `
+          <div onclick="openEventDrawer('${ev.id}')" class="lore-card rounded-xl p-3.5 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold text-goldGlow mr-2">${ev.year}</span>
+              <span class="font-cinzel text-sm font-bold text-parchment">${ev.title[state.lang]}</span>
+              <p class="text-xs text-parchmentMuted mt-0.5">${ev.summary[state.lang]}</p>
+            </div>
+            <div class="flex flex-wrap gap-1 shrink-0">${ev.works.slice(0, 2).map(w => getWorkBadgeHTML(w, true)).join('')}</div>
+          </div>
+        `).join('') + `</div>`;
+        return;
+      }
+
+      let html = '';
+      AGES_META.forEach(ageMeta => {
+        const ageEvents = filtered.filter(ev => ev.age === ageMeta.id);
+        if (!ageEvents.length) return;
+        html += `
+          <div class="space-y-4">
+            <div class="flex items-center gap-3">
+              <h2 class="font-cinzel text-base sm:text-lg font-bold ${ageMeta.color} tracking-wide">${ageMeta[state.lang]}</h2>
+              <span class="text-xs px-2 py-0.5 rounded bg-slateDark border border-gold/30 text-parchmentMuted">${ageMeta.span}</span>
+              <div class="flex-1 h-px bg-gradient-to-r from-gold/40 to-transparent"></div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${ageEvents.map(ev => {
+                const loc = LOCATIONS.find(l => l.id === ev.locationId);
+                return `
+                  <article id="node-${ev.id}" data-event-id="${ev.id}"
+                    onmouseenter="highlightCausalChain('${ev.id}')" onmouseleave="clearCausalHighlight()" onclick="openEventDrawer('${ev.id}')"
+                    class="lore-card ornate-corners event-node rounded-xl p-4 cursor-pointer flex flex-col justify-between gap-3">
+                    <div>
+                      <div class="flex items-center justify-between text-[11px] mb-1">
+                        <span class="font-bold uppercase tracking-wider text-goldGlow">${ev.year}</span>
+                        <span class="text-parchmentMuted/80">${ev.causes.length} ← • → ${ev.effects.length}</span>
+                      </div>
+                      <h3 class="font-cinzel text-sm sm:text-base font-bold text-parchment leading-snug mb-1.5">${ev.title[state.lang]}</h3>
+                      <p class="text-xs text-parchmentMuted leading-relaxed line-clamp-3">${ev.summary[state.lang]}</p>
+                    </div>
+                    <div class="space-y-2 pt-2 border-t border-gold/15">
+                      <div class="flex flex-wrap gap-1">${ev.works.slice(0, 2).map(w => getWorkBadgeHTML(w, true)).join('')}</div>
+                      ${loc ? `<button onclick="event.stopPropagation(); jumpToMapLocation('${loc.id}')" class="w-full text-left px-2 py-1 rounded bg-obsidian/70 border border-gold/25 hover:border-goldGlow text-[11px] font-semibold text-goldGlow flex items-center justify-between"><span>📍 ${loc.name[state.lang]}</span><span>${t('viewOnMap')} →</span></button>` : ''}
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+      requestAnimationFrame(drawCausalSVG);
+    }
+
+    function drawCausalSVG() {
+      const svg = document.getElementById('causal-svg');
+      const wrapper = document.getElementById('causal-canvas-wrapper');
+      if (!svg || !wrapper || state.view !== 'causal' || state.timelineMode !== 'dag') return;
+      const wrapRect = wrapper.getBoundingClientRect();
+      svg.setAttribute('width', wrapRect.width);
+      svg.setAttribute('height', wrapRect.height);
+      let paths = '';
+      EVENTS.forEach(ev => {
+        const fromEl = document.getElementById(`node-${ev.id}`);
+        if (!fromEl) return;
+        const r1 = fromEl.getBoundingClientRect();
+        const x1 = r1.left - wrapRect.left + r1.width / 2, y1 = r1.bottom - wrapRect.top;
+        ev.effects.forEach(tId => {
+          const toEl = document.getElementById(`node-${tId}`);
+          if (!toEl) return;
+          const r2 = toEl.getBoundingClientRect();
+          const x2 = r2.left - wrapRect.left + r2.width / 2, y2 = r2.top - wrapRect.top;
+          const dy = Math.max(36, Math.abs(y2 - y1) * 0.45);
+          paths += `<path class="dag-path" data-from="${ev.id}" data-to="${tId}" d="M ${x1} ${y1} C ${x1} ${y1 + dy}, ${x2} ${y2 - dy}, ${x2} ${y2}" />`;
+        });
+      });
+      svg.innerHTML = paths;
+    }
+
+    function highlightCausalChain(eventId) {
+      const ev = EVENTS.find(e => e.id === eventId);
+      if (!ev) return;
+      const up = new Set(ev.causes), down = new Set(ev.effects);
+      document.querySelectorAll('.event-node').forEach(n => {
+        const id = n.getAttribute('data-event-id');
+        n.classList.remove('node-dimmed', 'node-active', 'node-upstream', 'node-downstream');
+        if (id === eventId) n.classList.add('node-active');
+        else if (up.has(id)) n.classList.add('node-upstream');
+        else if (down.has(id)) n.classList.add('node-downstream');
+        else n.classList.add('node-dimmed');
+      });
+      document.querySelectorAll('.dag-path').forEach(p => {
+        const f = p.getAttribute('data-from'), to = p.getAttribute('data-to');
+        p.classList.remove('dimmed', 'upstream', 'downstream');
+        if (to === eventId) p.classList.add('upstream');
+        else if (f === eventId) p.classList.add('downstream');
+        else p.classList.add('dimmed');
+      });
+    }
+    function clearCausalHighlight() {
+      document.querySelectorAll('.event-node').forEach(n => n.classList.remove('node-dimmed', 'node-active', 'node-upstream', 'node-downstream'));
+      document.querySelectorAll('.dag-path').forEach(p => p.classList.remove('dimmed', 'upstream', 'downstream'));
+    }
+
+    // =========================================================================
+    // 16. TAB 6: HD POSTER STUDIO (9 POSTERS × 3 THEMES × 2 LANGUAGES)
+    // =========================================================================
+    const POSTERS_META = [
+      { id: 'tree_kings', title: { fi: 'Sukupuu: Puolihaltiat & Kuninkaat', en: 'Family Tree: Half-elven & Kings' }, file: 'poster_tree_kings' },
+      { id: 'tree_elves_ainur', title: { fi: 'Sukupuu: Ainur, Velhot & Noldor', en: 'Family Tree: Ainur, Wizards & Noldor' }, file: 'poster_tree_ainur_elves' },
+      { id: 'tree_hobbits_rohan', title: { fi: 'Sukupuu: Sormuksen Kantajat & Rohan', en: 'Family Tree: Ring-Bearers & Rohan' }, file: 'poster_tree_bearers_rohan' },
+      { id: 'ages', title: { fi: 'Ardan Neljä Aikakautta', en: 'The Four Ages of Arda' }, file: 'poster_four_ages' },
+      { id: 'rings', title: { fi: '20 Mahtisormusta', en: 'The 20 Rings of Power' }, file: 'poster_20_rings' },
+      { id: 'kings', title: { fi: 'Kuninkaat & Sormuksen Kantajat', en: 'Kings & Ring-Bearers' }, file: 'poster_kings_bearers' },
+      { id: 'map', title: { fi: 'Keski-Maan Kartta & Matkat', en: 'Map & Great Journeys' }, file: 'poster_map_journeys' },
+      { id: 'legendarium', title: { fi: 'Tolkienin Legendarium', en: 'Complete Legendarium' }, file: 'poster_legendarium' },
+      { id: 'artifacts', title: { fi: 'Silmarilit & Legendaariset Esineet', en: 'Silmarils & Artifacts' }, file: 'poster_artifacts' }
+    ];
+
+    const POSTER_THEMES = {
+      obsidian: { bg1: '#1d1914', bg2: '#08090c', border: '#d4af37', title: '#f2d984', text: '#e8dcc4', muted: '#a89f8d', card: '#14161f', accentUnion: '#e879f9', accentRing: '#facc15' },
+      parchment: { bg1: '#efe3c6', bg2: '#d5c197', border: '#6e4e1e', title: '#3b240b', text: '#24180a', muted: '#5a4326', card: 'rgba(110,78,30,0.14)', accentUnion: '#9d174d', accentRing: '#b45309' },
+      silver: { bg1: '#141d2b', bg2: '#070b12', border: '#9ab4c7', title: '#dbeafe', text: '#e2e8f0', muted: '#94a3b8', card: '#101827', accentUnion: '#c084fc', accentRing: '#fde047' }
+    };
+
+    const TREE_POSTER_SPECS = {
+      tree_kings: {
+        subtitle: { fi: 'Berenistä ja Lúthienista Kuningas Elessariin — Kuolemattomien ja kuolevaisten liitto', en: 'From Beren & Lúthien to King Elessar — The Union of Elves and Men' },
+        watermark: 'tree',
+        nodes: [
+          { id: 'beren', x: 350, y: 340, name: 'Beren Erchamion', sub: { fi: 'Ihminen • Edain', en: 'Man • Edain' }, era: 'FA 432–503', emblem: 'tree' },
+          { id: 'luthien', x: 850, y: 340, name: 'Lúthien Tinúviel', sub: { fi: 'Haltia / Maia', en: 'Elf / Maia' }, era: 'FA 503', emblem: 'star' },
+          { id: 'earendil', x: 600, y: 555, name: 'Eärendil & Elwing', sub: { fi: 'Merenkulkija • Silmaril', en: 'The Mariner • Silmaril' }, era: 'FA 503+', emblem: 'star' },
+          { id: 'elros', x: 330, y: 780, name: 'Elros Tar-Minyatur', sub: { fi: 'Númenorin 1. kuningas', en: '1st King of Númenor' }, era: 'FA 532 – SA 442', emblem: 'tree' },
+          { id: 'elrond', x: 870, y: 780, name: 'Elrond Puolihaltia', sub: { fi: 'Rivendellin herra • Vilya', en: 'Lord of Rivendell • Vilya' }, era: 'FA 532 – TA 3021', emblem: 'star' },
+          { id: 'elendil', x: 330, y: 1005, name: 'Elendil Pitkä', sub: { fi: 'Gondorin & Arnorin perustaja', en: 'Founder of Gondor & Arnor' }, era: 'SA 3119–3441', emblem: 'tree' },
+          { id: 'isildur', x: 330, y: 1215, name: 'Isildur', sub: { fi: 'Sormuksen leikkaaja', en: 'Cutter of the One Ring' }, era: 'SA 3209 – TA 2', emblem: 'tree' },
+          { id: 'arwen', x: 870, y: 1215, name: 'Arwen Undómiel', sub: { fi: 'Iltatähti • Kuningatar', en: 'Evenstar • Queen' }, era: 'TA 241 – FoA 121', emblem: 'star' },
+          { id: 'aragorn', x: 600, y: 1410, name: 'Aragorn II Elessar', sub: { fi: 'Yhdistyneen valtakunnan kuningas', en: 'King of the Reunited Kingdom' }, era: 'TA 2931 – FoA 120', emblem: 'tree' }
+        ],
+        links: [
+          { from: 'beren', to: 'luthien', type: 'union' },
+          { from: 'beren', to: 'earendil', type: 'descent' },
+          { from: 'luthien', to: 'earendil', type: 'descent' },
+          { from: 'earendil', to: 'elros', type: 'descent' },
+          { from: 'earendil', to: 'elrond', type: 'descent' },
+          { from: 'elros', to: 'elendil', type: 'descent' },
+          { from: 'elendil', to: 'isildur', type: 'descent' },
+          { from: 'isildur', to: 'aragorn', type: 'descent' },
+          { from: 'elrond', to: 'arwen', type: 'descent' },
+          { from: 'arwen', to: 'aragorn', type: 'union' }
+        ]
+      },
+      tree_elves_ainur: {
+        subtitle: { fi: 'Eru Ilúvatarin luomat mahdit, Velhot (Istari) sekä Noldor-haltioiden jalot huoneet', en: 'Powers of Eru Ilúvatar, the Wizards (Istari), and the Noble Houses of the Noldor' },
+        watermark: 'star',
+        nodes: [
+          { id: 'eru', x: 600, y: 330, name: 'Eru Ilúvatar', sub: { fi: 'Kaikkeuden Luoja', en: 'Creator of All Things' }, era: 'YT 0', emblem: 'star' },
+          { id: 'morgoth', x: 240, y: 560, name: 'Morgoth (Melkor)', sub: { fi: 'Ensimmäinen Musta ruhtinas', en: 'First Dark Lord' }, era: 'FA 590', emblem: 'eye' },
+          { id: 'gandalf', x: 600, y: 560, name: 'Gandalf (Olórin)', sub: { fi: 'Harmaa & Valkoinen • Narya', en: 'Grey & White • Narya' }, era: 'Istari', emblem: 'star' },
+          { id: 'saruman', x: 960, y: 560, name: 'Saruman (Curumo)', sub: { fi: 'Valkoisen neuvoston pää', en: 'Head of White Council' }, era: 'Istari', emblem: 'eye' },
+          { id: 'sauron', x: 240, y: 800, name: 'Sauron (Annatar)', sub: { fi: 'Valtasormuksen takoja', en: 'Forger of the One Ring' }, era: 'SA – TA 3019', emblem: 'eye' },
+          { id: 'feanor', x: 600, y: 800, name: 'Fëanor', sub: { fi: 'Silmarilien luoja', en: 'Creator of the Silmarils' }, era: 'YT 1169 – FA 1', emblem: 'star' },
+          { id: 'galadriel', x: 960, y: 800, name: 'Galadriel', sub: { fi: 'Lothlórienin valtiatar • Nenya', en: 'Lady of Lórien • Nenya' }, era: 'YT – TA 3021', emblem: 'star' },
+          { id: 'celebrimbor', x: 600, y: 1050, name: 'Celebrimbor', sub: { fi: 'Eregionin seppä • 3 Sormusta', en: 'Smith of Eregion • 3 Rings' }, era: 'SA 1697', emblem: 'anvil' },
+          { id: 'elrond_e', x: 380, y: 1310, name: 'Elrond (Vilya)', sub: { fi: 'Ilman sormuksen kantaja', en: 'Bearer of the Ring of Air' }, era: 'Rivendell', emblem: 'star' },
+          { id: 'gandalf_r', x: 820, y: 1310, name: 'Círdan → Gandalf', sub: { fi: 'Tulisormus Naryan perijä', en: 'Bearer of Narya (Fire)' }, era: 'Mithlond', emblem: 'star' }
+        ],
+        links: [
+          { from: 'eru', to: 'morgoth', type: 'descent' },
+          { from: 'eru', to: 'gandalf', type: 'descent' },
+          { from: 'eru', to: 'saruman', type: 'descent' },
+          { from: 'morgoth', to: 'sauron', type: 'descent' },
+          { from: 'feanor', to: 'celebrimbor', type: 'descent' },
+          { from: 'sauron', to: 'celebrimbor', type: 'ring' },
+          { from: 'celebrimbor', to: 'galadriel', type: 'ring' },
+          { from: 'celebrimbor', to: 'elrond_e', type: 'ring' },
+          { from: 'celebrimbor', to: 'gandalf_r', type: 'ring' }
+        ]
+      },
+      tree_hobbits_rohan: {
+        subtitle: { fi: 'Valtasormuksen kantajien ketju, Rohanin kuninkaat sekä Durinin heimon perintö', en: 'Chain of the Ring-Bearers, Kings of Rohan, and Legacy of Durin\'s Folk' },
+        watermark: 'ring',
+        nodes: [
+          { id: 'sauron_h', x: 300, y: 340, name: 'Sauron', sub: { fi: 'Valtasormuksen luoja', en: 'Master of the One Ring' }, era: 'SA 1600', emblem: 'eye' },
+          { id: 'helm_h', x: 750, y: 340, name: 'Helm Vasarakoura', sub: { fi: 'Rohanin 9. kuningas', en: '9th King of Rohan' }, era: 'TA 2691–2759', emblem: 'horse' },
+          { id: 'thorin_h', x: 1000, y: 540, name: 'Thorin Tammikilpi', sub: { fi: 'Vuorenalainen kuningas', en: 'King Under the Mountain' }, era: 'TA 2746–2941', emblem: 'anvil' },
+          { id: 'isildur_h', x: 300, y: 545, name: 'Isildur', sub: { fi: 'Anduin-joen kohtalo', en: 'Lost in the Anduin' }, era: 'SA 3441 – TA 2', emblem: 'tree' },
+          { id: 'gollum_h', x: 300, y: 750, name: 'Sméagol (Klonkku)', sub: { fi: '500 vuotta vuorten alla', en: '500 Years Under Mountains' }, era: 'TA 2463–2941', emblem: 'eye' },
+          { id: 'theoden_h', x: 750, y: 750, name: 'Kuningas Théoden', sub: { fi: 'Helmin syvänne & Pelennor', en: 'Helm\'s Deep & Pelennor' }, era: 'TA 2948–3019', emblem: 'horse' },
+          { id: 'bilbo_h', x: 300, y: 960, name: 'Bilbo Reppuli', sub: { fi: 'Arvoituksia pimeässä', en: 'Riddles in the Dark' }, era: 'TA 2941–3001', emblem: 'leaf' },
+          { id: 'eowyn_h', x: 750, y: 960, name: 'Éowyn Kilpineito', sub: { fi: 'Noitakuninkaan surmaaja', en: 'Slayer of the Witch-king' }, era: 'TA 2995+', emblem: 'horse' },
+          { id: 'gimli_h', x: 1000, y: 960, name: 'Gimli Haltiamieli', sub: { fi: 'Durinin heimo • Saattue', en: 'House of Durin • Fellowship' }, era: 'TA 2879 – FoA 120', emblem: 'anvil' },
+          { id: 'frodo_h', x: 300, y: 1185, name: 'Frodo Reppuli', sub: { fi: 'Sormuksen viejä Mordoriin', en: 'Bearer to Mount Doom' }, era: 'TA 3001–3019', emblem: 'leaf' },
+          { id: 'sam_h', x: 300, y: 1390, name: 'Samvais Gamgi', sub: { fi: 'Samvais Urhea • Kontu', en: 'Samwise the Brave • Shire' }, era: 'TA 2980 – FoA 61', emblem: 'leaf' },
+          { id: 'legolas_h', x: 875, y: 1320, name: 'Legolas Viherlehti', sub: { fi: 'Synkmetsän prinssi • Purjehdus', en: 'Prince of Mirkwood • Sailed West' }, era: 'FoA 120', emblem: 'leaf' }
+        ],
+        links: [
+          { from: 'sauron_h', to: 'isildur_h', type: 'ring' },
+          { from: 'isildur_h', to: 'gollum_h', type: 'ring' },
+          { from: 'gollum_h', to: 'bilbo_h', type: 'ring' },
+          { from: 'bilbo_h', to: 'frodo_h', type: 'ring' },
+          { from: 'frodo_h', to: 'sam_h', type: 'ring' },
+          { from: 'helm_h', to: 'theoden_h', type: 'descent' },
+          { from: 'theoden_h', to: 'eowyn_h', type: 'descent' },
+          { from: 'thorin_h', to: 'gimli_h', type: 'descent' },
+          { from: 'gimli_h', to: 'legolas_h', type: 'union' }
+        ]
+      }
+    };
+
+    const posterCache = {};
+
+    function setPosterTheme(theme) {
+      state.posterTheme = theme;
+      ['obsidian', 'parchment', 'silver'].forEach(th => {
+        document.getElementById(`ptheme-${th}`).className = th === theme
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold border border-gold bg-gold/20 text-goldGlow'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold border border-gold/25 bg-slateDark text-parchmentMuted hover:text-parchment';
+      });
+      renderPostersGallery();
+    }
+
+    function drawOrnateCorners(ctx, W, H, color) {
+      ctx.save();
+      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2.5;
+      const corners = [[58, 58, 1, 1], [W - 58, 58, -1, 1], [58, H - 58, 1, -1], [W - 58, H - 58, -1, -1]];
+      corners.forEach(([cx, cy, sx, sy]) => {
+        ctx.save(); ctx.translate(cx, cy); ctx.scale(sx, sy);
+        ctx.beginPath(); ctx.moveTo(0, 56); ctx.lineTo(0, 0); ctx.lineTo(56, 0); ctx.moveTo(10, 40); ctx.lineTo(10, 10); ctx.lineTo(40, 10); ctx.stroke();
+        ctx.beginPath(); ctx.arc(20, 20, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      });
+      ctx.restore();
+    }
+
+    function drawTreeWatermark(ctx, W, H, type, color) {
+      ctx.save();
+      ctx.globalAlpha = 0.065; ctx.strokeStyle = color; ctx.fillStyle = color;
+      ctx.translate(W / 2, H * 0.54);
+      if (type === 'tree') {
+        ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(0, 320); ctx.lineTo(0, -180); ctx.stroke();
+        ctx.lineWidth = 6;
+        [[-140, -60], [140, -60], [-190, -160], [190, -160], [-95, -240], [95, -240]].forEach(([bx, by]) => {
+          ctx.beginPath(); ctx.moveTo(0, by + 130); ctx.quadraticCurveTo(bx * 0.4, by + 60, bx, by); ctx.stroke();
+        });
+        for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.arc(i * 58, -280 + Math.abs(i) * 18, 10, 0, Math.PI * 2); ctx.fill(); }
+      } else if (type === 'star') {
+        ctx.lineWidth = 6;
+        for (let i = 0; i < 8; i++) {
+          const ang = (i * Math.PI) / 4, r = i % 2 === 0 ? 340 : 210;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(ang) * r, Math.sin(ang) * r); ctx.stroke();
+        }
+        ctx.beginPath(); ctx.arc(0, 0, 140, 0, Math.PI * 2); ctx.stroke();
+      } else {
+        ctx.lineWidth = 26; ctx.beginPath(); ctx.arc(0, 0, 260, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 5; ctx.setLineDash([18, 12]); ctx.beginPath(); ctx.arc(0, 0, 215, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawMiniEmblem(ctx, x, y, type, color) {
+      ctx.save(); ctx.translate(x, y); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      if (type === 'star') {
+        for (let i = 0; i < 8; i++) {
+          const r = i % 2 === 0 ? 11 : 4.5, a = (i * Math.PI) / 4 - Math.PI / 2;
+          if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r); else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath(); ctx.stroke();
+      } else if (type === 'tree') {
+        ctx.moveTo(0, 10); ctx.lineTo(0, -10); ctx.moveTo(0, -3); ctx.lineTo(-8, 3); ctx.moveTo(0, -3); ctx.lineTo(8, 3); ctx.moveTo(0, -8); ctx.lineTo(-5, -3); ctx.moveTo(0, -8); ctx.lineTo(5, -3); ctx.stroke();
+      } else if (type === 'eye') {
+        ctx.moveTo(-11, 0); ctx.quadraticCurveTo(0, -8, 11, 0); ctx.quadraticCurveTo(0, 8, -11, 0); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 3, 0, Math.PI * 2); ctx.fill();
+      } else if (type === 'anvil') {
+        ctx.moveTo(-10, -3); ctx.lineTo(10, -3); ctx.lineTo(7, 4); ctx.lineTo(-7, 4); ctx.closePath(); ctx.moveTo(-4, 4); ctx.lineTo(-4, 9); ctx.lineTo(4, 9); ctx.lineTo(4, 4); ctx.stroke();
+      } else if (type === 'horse') {
+        ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-4, 5); ctx.lineTo(0, -6); ctx.lineTo(5, 2); ctx.stroke();
+      } else {
+        ctx.moveTo(-7, 8); ctx.quadraticCurveTo(-6, -6, 8, -8); ctx.quadraticCurveTo(6, 6, -7, 8); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function renderGraphicalTreeOnCanvas(ctx, W, H, th, spec, isFi) {
+      drawOrnateCorners(ctx, W, H, th.border);
+      drawTreeWatermark(ctx, W, H, spec.watermark || 'tree', th.border);
+
+      ctx.textAlign = 'center'; ctx.fillStyle = th.muted; ctx.font = 'italic 24px "Cormorant Garamond", serif';
+      ctx.fillText(spec.subtitle[state.lang], W / 2, 248);
+
+      const nodeW = 290, nodeH = 114;
+      const mapById = {};
+      spec.nodes.forEach(n => { mapById[n.id] = n; });
+
+      spec.links.forEach(link => {
+        const a = mapById[link.from], b = mapById[link.to];
+        if (!a || !b) return;
+        ctx.save();
+        if (link.type === 'union') { ctx.strokeStyle = th.accentUnion; ctx.lineWidth = 3; ctx.setLineDash([7, 6]); }
+        else if (link.type === 'ring') { ctx.strokeStyle = th.accentRing; ctx.lineWidth = 3.5; ctx.setLineDash([12, 6]); }
+        else { ctx.strokeStyle = th.border; ctx.lineWidth = 2.8; ctx.setLineDash([]); }
+        ctx.beginPath();
+        if (Math.abs(a.y - b.y) < 35) {
+          const left = a.x < b.x ? a : b, right = a.x < b.x ? b : a;
+          ctx.moveTo(left.x + nodeW / 2, left.y); ctx.lineTo(right.x - nodeW / 2, right.y);
+        } else {
+          const x1 = a.x, y1 = a.y + nodeH / 2, x2 = b.x, y2 = b.y - nodeH / 2, midY = (y1 + y2) / 2;
+          ctx.moveTo(x1, y1); ctx.bezierCurveTo(x1, midY, x2, midY, x2, y2);
+        }
+        ctx.stroke();
+        if (link.type === 'union' || link.type === 'ring') {
+          const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+          ctx.setLineDash([]); ctx.fillStyle = link.type === 'union' ? th.accentUnion : th.accentRing;
+          ctx.beginPath(); ctx.moveTo(mx, my - 7); ctx.lineTo(mx + 7, my); ctx.lineTo(mx, my + 7); ctx.lineTo(mx - 7, my); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+      });
+
+      spec.nodes.forEach(n => {
+        const x = n.x - nodeW / 2, y = n.y - nodeH / 2;
+        ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8;
+        drawRoundRect(ctx, x, y, nodeW, nodeH, 14); ctx.fillStyle = th.card; ctx.fill(); ctx.restore();
+
+        ctx.save();
+        drawRoundRect(ctx, x, y, nodeW, nodeH, 14); ctx.strokeStyle = th.border; ctx.lineWidth = 2.4; ctx.stroke();
+        drawRoundRect(ctx, x + 5, y + 5, nodeW - 10, nodeH - 10, 10); ctx.strokeStyle = th.border; ctx.globalAlpha = 0.35; ctx.lineWidth = 1; ctx.stroke();
+        ctx.restore();
+
+        ctx.save(); ctx.fillStyle = th.bg2; ctx.strokeStyle = th.border; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(n.x, y, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        drawMiniEmblem(ctx, n.x, y, n.emblem || 'star', th.title); ctx.restore();
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = th.title; ctx.font = '700 22px Cinzel, serif'; ctx.fillText(n.name, n.x, y + 46, nodeW - 24);
+        ctx.fillStyle = th.text; ctx.font = 'italic 19px "Cormorant Garamond", serif'; ctx.fillText(n.sub[state.lang], n.x, y + 73, nodeW - 24);
+        ctx.fillStyle = th.muted; ctx.font = '600 13px Inter, sans-serif'; ctx.fillText(n.era || '', n.x, y + 97, nodeW - 24);
+      });
+
+      const ly = H - 150;
+      ctx.save();
+      drawRoundRect(ctx, 180, ly - 24, W - 360, 48, 24); ctx.fillStyle = th.card; ctx.fill(); ctx.strokeStyle = th.border; ctx.lineWidth = 1.5; ctx.stroke();
+      const legItems = [
+        { x: 315, color: th.border, dash: [], label: isFi ? 'Sukulinja' : 'Lineage' },
+        { x: 585, color: th.accentUnion, dash: [6, 4], label: isFi ? 'Liitto / Ystävyys' : 'Union / Bond' },
+        { x: 865, color: th.accentRing, dash: [10, 5], label: isFi ? 'Sormuksen siirtymä' : 'Ring Transfer' }
+      ];
+      ctx.textAlign = 'left'; ctx.font = '600 16px Inter, sans-serif';
+      legItems.forEach(item => {
+        ctx.save(); ctx.strokeStyle = item.color; ctx.lineWidth = 3; ctx.setLineDash(item.dash);
+        ctx.beginPath(); ctx.moveTo(item.x - 52, ly); ctx.lineTo(item.x - 14, ly); ctx.stroke(); ctx.restore();
+        ctx.fillStyle = th.text; ctx.fillText(item.label, item.x - 4, ly + 5);
+      });
+      ctx.restore();
+    }
+
+    function buildDynamicBloodlineSpec(bloodlineId) {
+      const tree = BLOODLINES.find(b => b.id === bloodlineId) || BLOODLINES[0];
+      const rows = tree.rows;
+      const startY = 360, endY = 1360;
+      const stepY = rows.length > 1 ? (endY - startY) / (rows.length - 1) : 0;
+      const nodes = [];
+      rows.forEach((row, rIdx) => {
+        const y = startY + rIdx * stepY;
+        const margin = row.length === 1 ? 0 : row.length === 2 ? 260 : 210;
+        row.forEach((cId, cIdx) => {
+          const ch = CHARACTERS[cId];
+          const x = row.length === 1 ? 600 : margin + (cIdx * (1200 - margin * 2)) / (row.length - 1);
+          nodes.push({ id: cId, x, y, name: ch.name, sub: ch.race, era: ch.lifespan[state.lang], emblem: ch.emblem });
+        });
+      });
+      return {
+        title: tree.title,
+        subtitle: { fi: 'Keski-Maan sukupuu — Interaktiivinen kronikka', en: 'Middle-earth Family Tree — Interactive Chronicle' },
+        watermark: bloodlineId === 'ringbearers' ? 'ring' : bloodlineId === 'kings' ? 'tree' : 'star',
+        nodes,
+        links: tree.links
+      };
+    }
+
+    function generatePosterDataURL(posterId) {
+      const key = `${posterId}_${state.lang}_${state.posterTheme}`;
+      if (posterCache[key]) return posterCache[key];
+
+      const W = 1200, H = 1680;
+      const canvas = document.createElement('canvas');
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      const th = POSTER_THEMES[state.posterTheme];
+      const isFi = state.lang === 'fi';
+
+      const grad = ctx.createRadialGradient(W / 2, H * 0.35, 80, W / 2, H / 2, H * 0.85);
+      grad.addColorStop(0, th.bg1); grad.addColorStop(1, th.bg2);
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = th.border; ctx.lineWidth = 4; ctx.strokeRect(42, 42, W - 84, H - 84);
+      ctx.lineWidth = 1.5; ctx.strokeRect(58, 58, W - 116, H - 116);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = th.border; ctx.font = '600 18px Cinzel, serif';
+      ctx.fillText('J. R. R. TOLKIEN  •  MIDDLE-EARTH CHRONICLE & LEGENDARIUM', W / 2, H - 82);
+
+      const isDynamicBloodline = posterId.startsWith('bloodline_');
+      let titleText = '';
+      if (isDynamicBloodline) {
+        const bId = posterId.replace('bloodline_', '');
+        const b = BLOODLINES.find(x => x.id === bId) || BLOODLINES[0];
+        titleText = b.title[state.lang].toUpperCase();
+      } else {
+        const meta = POSTERS_META.find(p => p.id === posterId);
+        titleText = meta.title[state.lang].toUpperCase();
+      }
+
+      ctx.fillStyle = th.title; ctx.font = '700 44px Cinzel, serif';
+      ctx.fillText(titleText, W / 2, 168, W - 180);
+
+      ctx.strokeStyle = th.border; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(220, 202); ctx.lineTo(W - 220, 202); ctx.stroke();
+
+      if (TREE_POSTER_SPECS[posterId]) {
+        renderGraphicalTreeOnCanvas(ctx, W, H, th, TREE_POSTER_SPECS[posterId], isFi);
+      } else if (isDynamicBloodline) {
+        const bId = posterId.replace('bloodline_', '');
+        renderGraphicalTreeOnCanvas(ctx, W, H, th, buildDynamicBloodlineSpec(bId), isFi);
+      } else if (posterId === 'ages') {
+    }
+
+    function setWorksOrder(order) {
+      state.worksOrder = order;
+      ['chrono', 'release', 'beginner'].forEach(o => {
+        document.getElementById(`btn-order-${o}`).className = o === order ? 'px-3 py-1.5 text-xs font-semibold rounded-lg border border-gold bg-gold/20 text-goldGlow' : 'px-3 py-1.5 text-xs font-semibold rounded-lg border border-gold/25 bg-slateDark text-parchmentMuted hover:text-parchment';
+      });
+      renderWorks();
+    }
+
+    function toggleWorkCompleted(workId) {
+      const idx = state.completedWorks.indexOf(workId);
+      if (idx >= 0) state.completedWorks.splice(idx, 1); else state.completedWorks.push(workId);
+      try { localStorage.setItem(STORAGE_KEYS.works, JSON.stringify(state.completedWorks)); } catch (e) {}
+      renderWorks();
+    }
+
+    function renderWorks() {
+      const pct = Math.round((state.completedWorks.length / WORKS.length) * 100);
+      document.getElementById('progress-stats').textContent = `${state.completedWorks.length} / ${WORKS.length} (${pct}%)`;
+      document.getElementById('progress-fill').style.width = `${pct}%`;
+
+      const sorted = [...WORKS].sort((a, b) => state.worksOrder === 'chrono' ? a.chronoOrder - b.chronoOrder : state.worksOrder === 'release' ? a.releaseYear - b.releaseYear : a.beginnerOrder - b.beginnerOrder);
+      document.getElementById('works-grid').innerHTML = sorted.map((w, idx) => {
+        const done = state.completedWorks.includes(w.id);
+        return `
+          <div class="lore-card ornate-corners rounded-xl p-4 flex flex-col justify-between gap-3 ${done ? 'border-emerald-400/60' : ''}">
+            <div>
+              <div class="flex items-center justify-between text-[11px] mb-1.5">
+                <span class="font-bold text-goldGlow">#${idx + 1} • ${w.era[state.lang]}</span>
+                <span class="px-2 py-0.5 rounded bg-obsidian border border-gold/25 text-parchmentMuted">${w.releaseYear}</span>
+              </div>
+              <h3 class="font-cinzel text-sm sm:text-base font-bold text-parchment mb-1">${w.title[state.lang]}</h3>
+              <p class="text-xs text-parchmentMuted leading-relaxed">${w.desc[state.lang]}</p>
+            </div>
+            <div class="flex items-center justify-between pt-2.5 border-t border-gold/15">
+              <label class="flex items-center gap-2 text-xs cursor-pointer text-parchmentMuted hover:text-parchment">
+                <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleWorkCompleted('${w.id}')" class="accent-gold w-4 h-4 rounded" />
+                <span>${t('markDone')}</span>
+              </label>
+              <button onclick="filterByWork('${w.id}')" class="text-xs font-semibold text-goldGlow hover:underline">${t('viewEventsBtn')}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderQuiz() {
+      const box = document.getElementById('quiz-container');
+      if (state.quizFinished) {
+        const s = state.quizScore;
+        if (s > state.quizHighScore) {
+          state.quizHighScore = s;
+          try { localStorage.setItem(STORAGE_KEYS.quizBest, String(s)); } catch (e) {}
+        }
+        const rank = s >= 11 ? (state.lang === 'fi' ? 'Istari (Valkoinen velho)' : 'Istari (White Wizard)')
+          : s >= 8 ? (state.lang === 'fi' ? 'Rivendellin oppinut' : 'Loremaster of Rivendell')
+          : s >= 5 ? (state.lang === 'fi' ? 'Pohjoisen samooja' : 'Ranger of the North')
+          : (state.lang === 'fi' ? 'Konnun rajavartija' : 'Shire Bounder');
+        box.innerHTML = `
+          <div class="text-center space-y-4 py-4">
+            <div class="text-4xl">🏆</div>
+            <h3 class="font-cinzel text-2xl font-bold text-goldGlow">${t('quizScore')}: ${s} / ${QUIZ_DATA.length}</h3>
+            <div class="text-xs text-parchmentMuted">${t('quizBest')}: <strong class="text-goldGlow">${state.quizHighScore} / ${QUIZ_DATA.length}</strong></div>
+            <div class="inline-block px-4 py-2 rounded-xl bg-obsidian border border-gold/60 text-sm font-bold text-parchment">${t('quizRank')}: <span class="text-goldGlow">${rank}</span></div>
+            <div><button onclick="restartQuiz()" class="px-5 py-2.5 rounded-xl bg-gold text-obsidian font-bold text-sm hover:bg-goldGlow">${t('quizRestart')}</button></div>
+          </div>
+        `;
+        return;
+      }
+
+      const q = QUIZ_DATA[state.quizIdx];
+      box.innerHTML = `
+        <div class="flex items-center justify-between text-xs text-parchmentMuted">
+          <span class="font-bold text-goldGlow">${t('quizQuestion')} ${state.quizIdx + 1} / ${QUIZ_DATA.length} • ${q.diff}</span>
+          <span>${t('quizScore')}: ${state.quizScore} • ${t('quizBest')}: ${state.quizHighScore}</span>
+        </div>
+        <h3 class="font-cinzel text-lg font-bold text-parchment">${q.q[state.lang]}</h3>
+        <div class="space-y-2.5">
+          ${q.opts[state.lang].map((opt, i) => `
+            <button id="quiz-opt-${i}" onclick="answerQuiz(${i})" class="w-full text-left px-4 py-3 rounded-xl bg-obsidian/80 border border-gold/30 hover:border-goldGlow text-sm text-parchment transition-all">${opt}</button>
+          `).join('')}
+        </div>
+        <div id="quiz-feedback" class="hidden rounded-xl p-3.5 bg-obsidian border border-gold/40 text-xs text-parchmentMuted space-y-3"></div>
+      `;
+    }
+
+    function answerQuiz(idx) {
+      if (state.quizAnswered) return;
+      state.quizAnswered = true;
+      const q = QUIZ_DATA[state.quizIdx];
+      const correct = idx === q.ans;
+      if (correct) state.quizScore++;
+
+      q.opts[state.lang].forEach((_, i) => {
+        const btn = document.getElementById(`quiz-opt-${i}`);
+        if (i === q.ans) btn.classList.add('border-emerald-400', 'bg-emerald-950/50', 'text-emerald-200');
+        else if (i === idx) btn.classList.add('border-rose-400', 'bg-rose-950/50', 'text-rose-200');
+      });
+
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('hidden');
+      const isLast = state.quizIdx === QUIZ_DATA.length - 1;
+      fb.innerHTML = `
+        <p class="text-sm font-garamond text-parchment">${correct ? '✅' : '❌'} ${q.exp[state.lang]}</p>
+        <button onclick="nextQuizQuestion()" class="px-4 py-2 rounded-lg bg-gold text-obsidian font-bold text-xs hover:bg-goldGlow">${isLast ? t('quizFinish') : t('quizNext')}</button>
+      `;
+    }
+
+    function nextQuizQuestion() {
+      state.quizAnswered = false;
+      if (state.quizIdx < QUIZ_DATA.length - 1) state.quizIdx++; else state.quizFinished = true;
+      renderQuiz();
+    }
+    function restartQuiz() { state.quizIdx = 0; state.quizScore = 0; state.quizAnswered = false; state.quizFinished = false; renderQuiz(); }
+
+    // =========================================================================
+    // 16. TAB 6: HD POSTER STUDIO (6 POSTERS × 3 THEMES × 2 LANGUAGES)
+    // =========================================================================
+    const POSTERS_META = [
+      { id: 'ages', title: { fi: 'Ardan Neljä Aikakautta', en: 'The Four Ages of Arda' }, file: 'poster_four_ages' },
+      { id: 'rings', title: { fi: '20 Mahtisormusta', en: 'The 20 Rings of Power' }, file: 'poster_20_rings' },
+      { id: 'kings', title: { fi: 'Kuninkaat & Sormuksen Kantajat', en: 'Kings & Ring-Bearers' }, file: 'poster_kings_bearers' },
+      { id: 'map', title: { fi: 'Keski-Maan Kartta & Matkat', en: 'Map & Great Journeys' }, file: 'poster_map_journeys' },
+      { id: 'legendarium', title: { fi: 'Tolkienin Legendarium', en: 'Complete Legendarium' }, file: 'poster_legendarium' },
+      { id: 'artifacts', title: { fi: 'Silmarilit & Legendaariset Esineet', en: 'Silmarils & Artifacts' }, file: 'poster_artifacts' }
+    ];
+
+    const POSTER_THEMES = {
+      obsidian: { bg1: '#1d1914', bg2: '#08090c', border: '#d4af37', title: '#f2d984', text: '#e8dcc4', muted: '#a89f8d', card: '#14161f' },
+      parchment: { bg1: '#efe3c6', bg2: '#d5c197', border: '#6e4e1e', title: '#3b240b', text: '#24180a', muted: '#5a4326', card: 'rgba(110,78,30,0.12)' },
+      silver: { bg1: '#141d2b', bg2: '#070b12', border: '#9ab4c7', title: '#dbeafe', text: '#e2e8f0', muted: '#94a3b8', card: '#101827' }
+    };
+
+    const posterCache = {};
+
+    function setPosterTheme(theme) {
+      state.posterTheme = theme;
+      ['obsidian', 'parchment', 'silver'].forEach(th => {
+        document.getElementById(`ptheme-${th}`).className = th === theme
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold border border-gold bg-gold/20 text-goldGlow'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold border border-gold/25 bg-slateDark text-parchmentMuted hover:text-parchment';
+      });
+      renderPostersGallery();
+    }
+
+    function generatePosterDataURL(posterId) {
+      const key = `${posterId}_${state.lang}_${state.posterTheme}`;
+      if (posterCache[key]) return posterCache[key];
+
+      const W = 1200, H = 1680;
+      const canvas = document.createElement('canvas');
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      const th = POSTER_THEMES[state.posterTheme];
+      const isFi = state.lang === 'fi';
+
+      // Base background & gilded frame
+      const grad = ctx.createRadialGradient(W / 2, H * 0.35, 80, W / 2, H / 2, H * 0.85);
+      grad.addColorStop(0, th.bg1); grad.addColorStop(1, th.bg2);
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = th.border; ctx.lineWidth = 4; ctx.strokeRect(42, 42, W - 84, H - 84);
+      ctx.lineWidth = 1.5; ctx.strokeRect(58, 58, W - 116, H - 116);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = th.border; ctx.font = '600 18px Cinzel, serif';
+      ctx.fillText('J. R. R. TOLKIEN  •  MIDDLE-EARTH CHRONICLE & LEGENDARIUM', W / 2, H - 82);
+
+      const meta = POSTERS_META.find(p => p.id === posterId);
+      ctx.fillStyle = th.title; ctx.font = '700 48px Cinzel, serif';
+      ctx.fillText(meta.title[state.lang].toUpperCase(), W / 2, 175);
+
+      ctx.strokeStyle = th.border; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(220, 210); ctx.lineTo(W - 220, 210); ctx.stroke();
+
+      if (posterId === 'ages') {
+        const items = [
+          ['✦', isFi ? 'ENSIMMÄINEN AIKA (FA 1–590)' : 'THE FIRST AGE (FA 1–590)', isFi ? 'Valinorin puut • Silmarilit • Beren & Lúthien • Vihan sota' : 'Two Trees • Silmarils • Beren & Lúthien • War of Wrath'],
+          ['◎', isFi ? 'TOINEN AIKA (SA 1–3441)' : 'THE SECOND AGE (SA 1–3441)', isFi ? 'Númenorin nousu & tuho • Mahtisormukset • Viimeinen liitto' : 'Rise & Fall of Númenor • Rings of Power • Last Alliance'],
+          ['⚔', isFi ? 'KOLMAS AIKA (TA 1–3021)' : 'THE THIRD AGE (TA 1–3021)', isFi ? 'Hobitti • Sormuksen saattue • Helmin syvänne • Tuomiovuori' : 'The Hobbit • Fellowship • Helm\'s Deep • Mount Doom'],
+          ['♛', isFi ? 'NELJÄS AIKA (FoA 1+)' : 'THE FOURTH AGE (FoA 1+)', isFi ? 'Kuningas Elessar & Arwen • Ihmisten aika • Lähtö Valinoriin' : 'King Elessar & Arwen • Dominion of Men • Sailing West']
+        ];
+        items.forEach((it, i) => {
+          const y = 370 + i * 290;
+          ctx.fillStyle = th.card; ctx.strokeStyle = th.border; ctx.lineWidth = 2;
+          ctx.fillRect(140, y - 70, W - 280, 190); ctx.strokeRect(140, y - 70, W - 280, 190);
+          ctx.fillStyle = th.title; ctx.font = '700 42px serif'; ctx.fillText(it[0], W / 2, y - 10);
+          ctx.font = '700 30px Cinzel, serif'; ctx.fillText(it[1], W / 2, y + 40);
+          ctx.fillStyle = th.muted; ctx.font = 'italic 26px "Cormorant Garamond", serif'; ctx.fillText(it[2], W / 2, y + 86);
+        });
+      } else if (posterId === 'rings') {
+        ctx.strokeStyle = th.title; ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.arc(W / 2, 410, 95, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = th.title; ctx.font = 'italic 26px "Cormorant Garamond", serif';
+        ctx.fillText(isFi ? 'Yksi Sormus löytää heidät' : 'One Ring to Rule Them All', W / 2, 418);
+        RINGS_DATA.forEach((r, i) => {
+          const y = 620 + i * 220;
+          ctx.fillStyle = th.card; ctx.strokeStyle = th.border; ctx.lineWidth = 2;
+          ctx.fillRect(120, y - 55, W - 240, 175); ctx.strokeRect(120, y - 55, W - 240, 175);
+          ctx.fillStyle = th.title; ctx.font = '700 28px Cinzel, serif'; ctx.fillText(`${r.count} — ${r.name[state.lang]}`, W / 2, y);
+          ctx.fillStyle = th.text; ctx.font = '600 21px Inter, sans-serif'; ctx.fillText(r.bearers[state.lang].slice(0, 74), W / 2, y + 44);
+          ctx.fillStyle = th.muted; ctx.font = 'italic 24px "Cormorant Garamond", serif'; ctx.fillText(r.fate[state.lang], W / 2, y + 88);
+        });
+      } else if (posterId === 'kings') {
+        const left = ['Sauron (SA 1600)', 'Isildur (SA 3441)', 'Sméagol / Gollum', 'Bilbo Baggins', 'Frodo Baggins', 'Samwise Gamgee'];
+        const right = ['Beren & Lúthien', 'Eärendil & Elwing', 'Elros Tar-Minyatur', 'Elendil & Isildur', 'Aragorn II Elessar', 'Eldarion (FoA)'];
+        ctx.fillStyle = th.border; ctx.font = '700 26px Cinzel, serif';
+        ctx.fillText(isFi ? 'SORMUKSEN KANTAJAT' : 'RING-BEARERS', 340, 310);
+        ctx.fillText(isFi ? 'KUNINKAIDEN LINJA' : 'LINE OF KINGS', 860, 310);
+        for (let i = 0; i < 6; i++) {
+          const y = 420 + i * 175;
+          [340, 860].forEach((x, col) => {
+            ctx.fillStyle = th.card; ctx.strokeStyle = th.border; ctx.lineWidth = 2;
+            ctx.fillRect(x - 210, y - 42, 420, 84); ctx.strokeRect(x - 210, y - 42, 420, 84);
+            ctx.fillStyle = th.text; ctx.font = '600 24px Cinzel, serif'; ctx.fillText(col === 0 ? left[i] : right[i], x, y + 8);
+            if (i < 5) { ctx.beginPath(); ctx.moveTo(x, y + 42); ctx.lineTo(x, y + 133); ctx.stroke(); }
+          });
+        }
+      } else if (posterId === 'map') {
+        ctx.save(); ctx.translate(100, 300);
+        ctx.fillStyle = th.card; ctx.strokeStyle = th.border; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(140, 90); ctx.bezierCurveTo(340, 50, 680, 60, 940, 120); ctx.lineTo(950, 850); ctx.bezierCurveTo(700, 880, 520, 780, 400, 720); ctx.bezierCurveTo(280, 650, 200, 520, 160, 380); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 5; ctx.setLineDash([12, 8]);
+        ctx.beginPath(); ctx.moveTo(260, 300); ctx.quadraticCurveTo(470, 270, 770, 220); ctx.stroke();
+        ctx.strokeStyle = '#34d399'; ctx.beginPath(); ctx.moveTo(260, 300); ctx.lineTo(440, 290); ctx.quadraticCurveTo(520, 430, 580, 560); ctx.stroke();
+        ctx.strokeStyle = '#fb7185'; ctx.beginPath(); ctx.moveTo(580, 560); ctx.quadraticCurveTo(680, 640, 800, 655); ctx.stroke();
+        ctx.setLineDash([]);
+        [[260, 300, isFi ? 'KONTU' : 'THE SHIRE'], [440, 290, 'RIVENDELL'], [510, 410, 'MORIA'], [770, 220, 'EREBOR'], [650, 660, 'MINAS TIRITH'], [800, 655, isFi ? 'TUOMIOVUORI' : 'MOUNT DOOM']].forEach(([px, py, lbl]) => {
+          ctx.fillStyle = th.title; ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2); ctx.fill();
+          ctx.font = '700 20px Cinzel, serif'; ctx.fillText(lbl, px, py - 18);
+        });
+        ctx.restore();
+      } else if (posterId === 'legendarium') {
+        const sorted = [...WORKS].sort((a, b) => a.chronoOrder - b.chronoOrder);
+        ctx.textAlign = 'left';
+        sorted.forEach((w, i) => {
+          const y = 310 + i * 76;
+          ctx.fillStyle = th.border; ctx.font = '700 22px Cinzel, serif'; ctx.fillText(`${String(i + 1).padStart(2, '0')}.`, 120, y);
+          ctx.fillStyle = th.text; ctx.font = '600 22px Cinzel, serif'; ctx.fillText(w.title[state.lang].slice(0, 44), 175, y);
+          ctx.textAlign = 'right'; ctx.fillStyle = th.muted; ctx.font = '600 20px Inter, sans-serif'; ctx.fillText(w.era[state.lang], W - 120, y);
+          ctx.textAlign = 'left';
+        });
+      } else if (posterId === 'artifacts') {
+        ARTIFACTS_DATA.forEach((a, i) => {
+          const col = i % 2, row = Math.floor(i / 2);
+          const x = col === 0 ? 110 : 620, y = 300 + row * 290;
+          ctx.fillStyle = th.card; ctx.strokeStyle = th.border; ctx.lineWidth = 2;
+          ctx.fillRect(x, y, 470, 240); ctx.strokeRect(x, y, 470, 240);
+          ctx.textAlign = 'center';
+          ctx.fillStyle = th.title; ctx.font = '700 24px Cinzel, serif'; ctx.fillText(a.name[state.lang], x + 235, y + 60);
+          ctx.fillStyle = th.border; ctx.font = '600 18px Inter, sans-serif'; ctx.fillText(a.owner.slice(0, 38), x + 235, y + 102);
+          ctx.fillStyle = th.text; ctx.font = 'italic 22px "Cormorant Garamond", serif';
+          const words = a.desc[state.lang].split(' ');
+          let line1 = words.slice(0, Math.ceil(words.length / 2)).join(' ');
+          let line2 = words.slice(Math.ceil(words.length / 2)).join(' ');
+          ctx.fillText(line1, x + 235, y + 155); ctx.fillText(line2, x + 235, y + 190);
+        });
+      }
+
+      const url = canvas.toDataURL('image/png');
+      posterCache[key] = url;
+      return url;
+    }
+
+    function renderPostersGallery() {
+      const grid = document.getElementById('posters-grid');
+      grid.innerHTML = POSTERS_META.map(p => {
+        const url = generatePosterDataURL(p.id);
+        return `
+          <div class="lore-card ornate-corners rounded-xl p-3.5 flex flex-col justify-between gap-3">
+            <div onclick="openPosterModal('${p.id}')" class="relative group cursor-pointer overflow-hidden rounded-lg border border-gold/35 bg-obsidian aspect-[5/7]">
+              <img src="${url}" alt="${p.title[state.lang]}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+              <div class="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                <span class="px-3 py-1.5 rounded-lg bg-obsidian/90 border border-gold text-goldGlow text-xs font-bold">🔍 ${t('previewPoster')}</span>
+              </div>
+            </div>
+            <h3 class="font-cinzel text-sm font-bold text-parchment">${p.title[state.lang]}</h3>
+            <button onclick="downloadPoster('${p.id}')" class="w-full py-2 px-3 rounded-lg bg-gradient-to-r from-gold to-amber-500 hover:from-goldGlow hover:to-gold text-obsidian text-xs font-bold shadow-md">⬇ ${t('downloadPoster')}</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function downloadPoster(id) {
+      const meta = POSTERS_META.find(p => p.id === id);
+      const baseName = meta ? meta.file : `poster_${id}`;
+      const a = document.createElement('a');
+      a.href = generatePosterDataURL(id);
+      a.download = `${baseName}_${state.posterTheme}_${state.lang}.png`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    }
+
+    function openPosterModal(id) {
+      const meta = POSTERS_META.find(p => p.id === id);
+      let title = meta ? meta.title[state.lang] : '';
+      if (!title && id.startsWith('bloodline_')) {
+        const b = BLOODLINES.find(x => x.id === id.replace('bloodline_', ''));
+        title = b ? b.title[state.lang] : id;
+      }
+      document.getElementById('poster-modal-title').textContent = title;
+      document.getElementById('poster-modal-img').src = generatePosterDataURL(id);
+      document.getElementById('poster-modal-dl-btn').onclick = () => downloadPoster(id);
+      const b = document.getElementById('poster-modal-backdrop');
+      b.classList.remove('hidden'); b.classList.add('flex');
+    }
+
+    function openActiveBloodlinePoster() {
+      openPosterModal(`bloodline_${state.activeBloodline}`);
+    }
+    function closePosterModal() { const b = document.getElementById('poster-modal-backdrop'); b.classList.add('hidden'); b.classList.remove('flex'); }
+
+    // =========================================================================
+    // 17. GLOBAL SEARCH MODAL & WEB AUDIO AMBIENT DRONE
+    // =========================================================================
+    function openGlobalSearch() {
+      const b = document.getElementById('global-search-backdrop');
+      b.classList.remove('hidden'); b.classList.add('flex');
+      const inp = document.getElementById('global-search-input');
+      inp.value = ''; inp.focus();
+      runGlobalSearch();
+    }
+    function closeGlobalSearch() {
+      const b = document.getElementById('global-search-backdrop');
+      b.classList.add('hidden'); b.classList.remove('flex');
+    }
+    function runGlobalSearch() {
+      const q = document.getElementById('global-search-input').value.trim().toLowerCase();
+      const res = document.getElementById('global-search-results');
+      let items = [];
+      EVENTS.forEach(e => { if (!q || (e.title.fi + e.title.en + e.year).toLowerCase().includes(q)) items.push(`<button onclick="jumpToEvent('${e.id}')" class="w-full text-left px-3 py-2 rounded-lg bg-obsidian/80 hover:bg-gold/15 border border-gold/20 text-xs flex justify-between"><span>🌿 ${e.title[state.lang]}</span><span class="text-goldGlow">${e.year}</span></button>`); });
+      Object.entries(CHARACTERS).forEach(([id, c]) => { if (!q || (c.name + c.aliases).toLowerCase().includes(q)) items.push(`<button onclick="closeGlobalSearch(); openCharModal('${id}')" class="w-full text-left px-3 py-2 rounded-lg bg-obsidian/80 hover:bg-gold/15 border border-gold/20 text-xs flex justify-between"><span>👤 ${c.name}</span><span class="text-elvenSilver">${c.race[state.lang]}</span></button>`); });
+      LOCATIONS.forEach(l => { if (!q || (l.name.fi + l.name.en).toLowerCase().includes(q)) items.push(`<button onclick="jumpToMapLocation('${l.id}')" class="w-full text-left px-3 py-2 rounded-lg bg-obsidian/80 hover:bg-gold/15 border border-gold/20 text-xs flex justify-between"><span>📍 ${l.name[state.lang]}</span><span class="text-parchmentMuted">${l.region[state.lang]}</span></button>`); });
+      res.innerHTML = items.length ? items.slice(0, 14).join('') : `<p class="text-xs text-parchmentMuted text-center py-4">${t('noResults')}</p>`;
+    }
+
+    function toggleAmbientAudio() {
+      if (!state.audioPlaying) {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AudioCtx();
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.035, ctx.currentTime);
+          gain.connect(ctx.destination);
+          // Warm fantasy fifth drone (D2 + A2 + F#3)
+          [73.42, 110.0, 185.0].forEach(freq => {
+            const osc = ctx.createOscillator();
+            osc.type = 'sine'; osc.frequency.setValueAtTime(freq, ctx.currentTime);
+            osc.connect(gain); osc.start();
+          });
+          state.audioCtx = ctx; state.audioGain = gain; state.audioPlaying = true;
+          document.getElementById('audio-icon').textContent = '🔊';
+        } catch (e) {}
+      } else {
+        if (state.audioCtx) state.audioCtx.close();
+        state.audioPlaying = false;
+        document.getElementById('audio-icon').textContent = '🔇';
+      }
+    }
+
+    // =========================================================================
+    // 18. AMBIENT EMBERS & INIT
+    // =========================================================================
+    function initEmbers() {
+      const canvas = document.getElementById('embers-canvas');
+      const ctx = canvas.getContext('2d');
+      let W, H, pts = [];
+      const resize = () => { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; };
+      resize(); window.addEventListener('resize', resize);
+      for (let i = 0; i < 40; i++) pts.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.7 + 0.5, vy: -(Math.random() * 0.3 + 0.1), vx: (Math.random() - 0.5) * 0.2, a: Math.random() * 0.55 + 0.2 });
+      function tick() {
+        ctx.clearRect(0, 0, W, H);
+        pts.forEach(p => {
+          p.x += p.vx; p.y += p.vy;
+          if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
+          ctx.fillStyle = `rgba(242, 217, 132, ${p.a})`;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        });
+        requestAnimationFrame(tick);
+      }
+      tick();
+    }
+
+    window.addEventListener('resize', () => { if (state.view === 'causal') drawCausalSVG(); if (state.view === 'genealogy') drawGenealogySVG(); });
+    window.addEventListener('hashchange', applyHashRoute);
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { closeEventDrawer(); closeCharModal(); closePosterModal(); closeGlobalSearch(); }
+      if (e.key === '/' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); openGlobalSearch(); }
+    });
+
+    window.onload = () => {
+      initEmbers();
+      setLanguage(state.lang);
+      updateRouteVisuals();
+      if (window.location.hash) {
+        applyHashRoute();
+      } else {
+        syncHashFromState();
+      }
+    };
+  </script>
+</body>
+</html>
